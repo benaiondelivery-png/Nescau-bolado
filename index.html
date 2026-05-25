@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Benaion Delivery - Ecossistema Completo</title>
+    <!-- Leaflet CSS + JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg: #0f0c29;
+            --card: #24214a;
+            --primary: #ff6b6b;
+            --text: #e0e0e0;
+            --green: #4caf50;
+            --gold: #ffd700;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: grid;
+            grid-template-rows: auto 1fr;
+        }
+        /* Barra de navegação entre módulos */
+        nav.tabs {
+            display: flex;
+            background: #1a1833;
+            overflow-x: auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .tab-btn {
+            padding: 0.8rem 1.2rem;
+            white-space: nowrap;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: 0.2s;
+        }
+        .tab-btn.active {
+            border-bottom-color: var(--primary);
+            color: var(--primary);
+        }
+        main {
+            padding: 1rem;
+            overflow-y: auto;
+        }
+        .module {
+            display: none;
+        }
+        .module.active {
+            display: block;
+        }
+        /* Estilos reutilizáveis */
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.2rem;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:active { transform: scale(0.96); }
+        button.green { background: var(--green); }
+        button.whatsapp { background: #25D366; }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .toast.show { opacity: 1; }
+        input, select, textarea {
+            background: #21262d;
+            border: 1px solid #30363d;
+            color: white;
+            border-radius: 10px;
+            padding: 0.6rem;
+            width: 100%;
+            margin: 0.3rem 0 0.8rem;
+        }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.8rem; }
+        .partner-logo { font-size: 2.5rem; }
+        .stars { display: flex; gap: 4px; font-size: 1.8rem; cursor: pointer; }
+        .star { color: #555; }
+        .star.active { color: var(--gold); }
+        /* Mapa */
+        #map { height: 250px; border-radius: 16px; margin-bottom: 1rem; }
+        /* Responsivo */
+        @media (max-width: 600px) {
+            .tab-btn { font-size: 0.8rem; padding: 0.6rem; }
+        }
+    </style>
+</head>
+<body>
+<nav class="tabs">
+    <button class="tab-btn active" data-module="cliente">🍰 Cliente</button>
+    <button class="tab-btn" data-module="entregador">🏍️ Entregador</button>
+    <button class="tab-btn" data-module="admin">📊 Admin</button>
+</nav>
+
+<main>
+    <!-- Módulo Cliente -->
+    <div id="modulo-cliente" class="module active">
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-weight:bold; font-size:1.2rem;">Benaion Delivery</span>
+            <div>
+                <span id="cliente-nome"></span>
+                <button id="btn-login" style="display:none;">Login Google</button>
+                <button id="btn-logout" style="display:none;">Sair</button>
+                <span style="margin-left:1rem; cursor:pointer;" id="cart-icon">🛒 <span id="cart-count">0</span></span>
+            </div>
+        </div>
+
+        <!-- Vitrine de parceiros -->
+        <div id="vitrine"></div>
+
+        <!-- Lista de produtos -->
+        <div id="produtos-section" style="display:none;">
+            <button id="btn-voltar" style="background:none; color:var(--primary);">← Voltar</button>
+            <h2 id="partner-title"></h2>
+            <div id="product-list"></div>
+        </div>
+
+        <!-- Carrinho (painel inferior) -->
+        <div id="cart-panel" style="position:fixed; bottom:0; left:0; right:0; background:#1a1833; padding:1rem; border-radius:20px 20px 0 0; transform:translateY(100%); transition:0.3s; z-index:99; max-height:60vh; overflow-y:auto;">
+            <h3>Carrinho</h3>
+            <div id="cart-items"></div>
+            <p><strong>Total: R$ <span id="cart-total">0.00</span></strong></p>
+            <button class="green" id="btn-checkout">Finalizar Pedido</button>
+        </div>
+
+        <!-- Rastreamento + avaliação -->
+        <div id="tracking-section" style="display:none;">
+            <div class="card">
+                <h3>Pedido #<span id="track-order-id"></span></h3>
+                <p>Status: <span id="track-status"></span></p>
+                <p id="track-entregador" style="display:none;">Entregador: <span id="track-entregador-nome"></span></p>
+                <button class="whatsapp" id="whatsapp-support">💬 Suporte WhatsApp</button>
+            </div>
+            <div id="rating-section" style="display:none;" class="card">
+                <p>Avalie sua entrega:</p>
+                <div class="stars" id="stars">
+                    <span class="star" data-value="1">★</span><span class="star" data-value="2">★</span><span class="star" data-value="3">★</span><span class="star" data-value="4">★</span><span class="star" data-value="5">★</span>
+                </div>
+                <textarea id="rating-comment" placeholder="Comentário (opcional)"></textarea>
+                <button id="submit-rating">Enviar</button>
+            </div>
+        </div>
+        <button id="btn-historico" style="display:none; margin-top:1rem;">📜 Meus Pedidos</button>
+        <div id="historico-panel"></div>
+    </div>
+
+    <!-- Módulo Entregador -->
+    <div id="modulo-entregador" class="module">
+        <div class="card" style="display:flex; justify-content:space-between;">
+            <span>Olá, <strong id="entregador-nome">Carlos (ID:101)</strong></span>
+            <span style="background:var(--green); padding:0.3rem 0.8rem; border-radius:20px;" id="saldo-dia">R$ 0,00</span>
+        </div>
+        <div class="grid-2">
+            <button id="btn-disponiveis">📋 Disponíveis</button>
+            <button id="btn-em-andamento">🏍️ Em Andamento</button>
+            <button id="btn-carteira-entregador">💰 Carteira</button>
+            <button class="whatsapp" id="btn-suporte-entregador">📞 Suporte</button>
+        </div>
+        <div id="map"></div>
+        <div id="entregador-content"></div>
+        <div id="carteira-entregador" style="display:none;" class="card">
+            <h3>Ganhos de hoje</h3>
+            <p>Total taxas: <span id="total-taxas">R$ 0,00</span></p>
+            <p>Sua comissão (80%): <span style="color:var(--gold); font-size:1.5rem;" id="comissao-valor">R$ 0,00</span></p>
+        </div>
+    </div>
+
+    <!-- Módulo Admin -->
+    <div id="modulo-admin" class="module">
+        <div class="grid-2" style="margin-bottom:1rem;">
+            <button class="tab-btn-interno active" data-panel="caixa">💰 Caixa</button>
+            <button class="tab-btn-interno" data-panel="despesas">📉 Despesas</button>
+            <button class="tab-btn-interno" data-panel="pedidos">📦 Pedidos</button>
+            <button class="tab-btn-interno" data-panel="visao">📊 Visão</button>
+        </div>
+        <div id="admin-panels">
+            <!-- Caixa -->
+            <div data-panel="caixa" class="admin-panel active">
+                <div class="card">
+                    <h3>Registrar entrada</h3>
+                    <input type="number" id="valor-taxa" placeholder="Valor da taxa" step="0.01">
+                    <button id="add-caixa">Adicionar</button>
+                    <p>Total bruto: <span id="total-bruto">R$ 0,00</span> | Retenção 20%: <span style="color:var(--primary);" id="retencao">R$ 0,00</span></p>
+                    <div id="lista-caixa"></div>
+                </div>
+            </div>
+            <!-- Despesas -->
+            <div data-panel="despesas" class="admin-panel" style="display:none;">
+                <div class="card">
+                    <h3>Lançar despesa</h3>
+                    <select id="tipo-despesa">
+                        <option value="combustivel">⛽ Combustível</option>
+                        <option value="alimentacao">🍲 Alimentação</option>
+                        <option value="manutencao">🔧 Manutenção</option>
+                    </select>
+                    <input type="number" id="valor-despesa" placeholder="Valor" step="0.01">
+                    <input type="text" id="descricao-despesa" placeholder="Descrição">
+                    <button id="add-despesa">Lançar</button>
+                    <p>Total despesas: <span style="color:#f85149;" id="total-despesas">R$ 0,00</span></p>
+                    <div id="lista-despesas"></div>
+                </div>
+            </div>
+            <!-- Pedidos -->
+            <div data-panel="pedidos" class="admin-panel" style="display:none;">
+                <div class="card">
+                    <h3>Todos os pedidos</h3>
+                    <div id="lista-pedidos-admin"></div>
+                </div>
+            </div>
+            <!-- Visão Geral -->
+            <div data-panel="visao" class="admin-panel" style="display:none;">
+                <div class="card">
+                    <h3>Visão dos últimos 7 dias</h3>
+                    <canvas id="grafico-financeiro" height="80"></canvas>
+                    <canvas id="grafico-despesas" height="80" style="margin-top:1rem;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== API CLIENT SIMULADO =====================
+const apiClient = {
+    storage: {
+        partners: [
+            { id:1, name:'Bolos da Vovó', logo:'🍰', products:[
+                {id:101,name:'Bolo de Cenoura',price:25},{id:102,name:'Bolo de Chocolate',price:28},{id:103,name:'Torta de Limão',price:22}
+            ]},
+            { id:2, name:'Naturalize', logo:'🥗', products:[
+                {id:201,name:'Salada Caesar',price:18},{id:202,name:'Suco Detox',price:12},{id:203,name:'Wrap Integral',price:20}
+            ]},
+            { id:3, name:'Sucos do Jari', logo:'🧃', products:[
+                {id:301,name:'Açaí 500ml',price:15},{id:302,name:'Copo de Frutas',price:10}
+            ]}
+        ],
+        orders: [],
+        deliveries: [],
+        finances: { entries: [], expenses: [] },
+        ratings: []
+    },
+    init() {
+        const saved = localStorage.getItem('benaion_db');
+        if (saved) this.storage = JSON.parse(saved);
+        else this._save();
+    },
+    _save() { localStorage.setItem('benaion_db', JSON.stringify(this.storage)); },
+    async request(endpoint, options={}) {
+        await new Promise(r => setTimeout(r, 200 + Math.random()*300));
+        const method = options.method || 'GET';
+        const body = options.body ? JSON.parse(options.body) : null;
+
+        // Simulação de endpoints
+        if (endpoint === '/partners' && method === 'GET') return this.storage.partners.map(p => ({id:p.id,name:p.name,logo:p.logo}));
+        if (endpoint.startsWith('/partners/') && endpoint.endsWith('/products')) {
+            const id = parseInt(endpoint.split('/')[2]);
+            const p = this.storage.partners.find(p => p.id === id);
+            return p ? p.products : [];
+        }
+        if (endpoint === '/orders' && method === 'POST') {
+            const order = { id: Date.now(), ...body, status: 'confirmado', createdAt: new Date().toISOString(), deliveryPersonId: null };
+            this.storage.orders.push(order);
+            this._save();
+            return order;
+        }
+        if (endpoint.startsWith('/orders?customer=')) {
+            const email = endpoint.split('=')[1];
+            return this.storage.orders.filter(o => o.customerEmail === email);
+        }
+        const orderMatch = endpoint.match(/^\/orders\/(\d+)$/);
+        if (orderMatch && method === 'GET') {
+            const order = this.storage.orders.find(o => o.id == orderMatch[1]);
+            return order || null;
+        }
+        if (endpoint === '/deliveries/available' && method === 'GET') {
+            return this.storage.orders.filter(o => !o.deliveryPersonId && o.status === 'confirmado');
+        }
+        if (endpoint === '/deliveries/accept' && method === 'POST') {
+            const { orderId, deliveryPersonId } = body;
+            const order = this.storage.orders.find(o => o.id === orderId);
+            if (!order) throw new Error('Pedido não encontrado');
+            if (order.deliveryPersonId) throw new Error('Já atribuído');
+            order.deliveryPersonId = deliveryPersonId;
+            order.status = 'em_entrega';
+            this.storage.deliveries.push({
+                id: Date.now(), orderId, deliveryPersonId, taxa: 5.00, status: 'em_andamento', startedAt: new Date().toISOString()
+            });
+            this._save();
+            return { success: true };
+        }
+        if (endpoint === '/deliveries/complete' && method === 'POST') {
+            const { deliveryId } = body;
+            const delivery = this.storage.deliveries.find(d => d.id === deliveryId);
+            if (!delivery) throw new Error('Entrega não encontrada');
+            delivery.status = 'concluida';
+            delivery.completedAt = new Date().toISOString();
+            const order = this.storage.orders.find(o => o.id === delivery.orderId);
+            if (order) order.status = 'entregue';
+            this._save();
+            return { success: true };
+        }
+        if (endpoint.startsWith('/entregador/') && endpoint.endsWith('/entregas')) {
+            const id = parseInt(endpoint.split('/')[2]);
+            return this.storage.deliveries.filter(d => d.deliveryPersonId === id);
+        }
+        if (endpoint === '/ratings' && method === 'POST') {
+            this.storage.ratings.push(body);
+            this._save();
+            return { success: true };
+        }
+        if (endpoint === '/admin/caixa' && method === 'POST') {
+            this.storage.finances.entries.push({ ...body, id: Date.now() });
+            this._save();
+            return { success: true };
+        }
+        if (endpoint === '/admin/caixa' && method === 'GET') return this.storage.finances.entries;
+        if (endpoint === '/admin/despesas' && method === 'POST') {
+            this.storage.finances.expenses.push({ ...body, id: Date.now() });
+            this._save();
+            return { success: true };
+        }
+        if (endpoint === '/admin/despesas' && method === 'GET') return this.storage.finances.expenses;
+        if (endpoint === '/admin/orders' && method === 'GET') return this.storage.orders;
+        throw new Error('Endpoint não encontrado');
+    },
+    get: (url) => apiClient.request(url),
+    post: (url, data) => apiClient.request(url, { method: 'POST', body: JSON.stringify(data) })
+};
+apiClient.init();
+
+// ===================== UTILITÁRIOS =====================
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ===================== NAVEGAÇÃO ENTRE MÓDULOS =====================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+        document.getElementById('modulo-' + btn.dataset.module).classList.add('active');
+        if (btn.dataset.module === 'entregador') initMap();
+        if (btn.dataset.module === 'admin') atualizarAdmin();
+    });
+});
+
+// ===================== MÓDULO CLIENTE =====================
+let userProfile = null;
+let cart = [];
+let currentOrderId = null;
+let trackingInterval = null;
+
+function loginMock() {
+    userProfile = { name: 'Maria Silva', email: 'maria@email.com' };
+    document.getElementById('cliente-nome').textContent = userProfile.name;
+    document.getElementById('btn-login').style.display = 'none';
+    document.getElementById('btn-logout').style.display = 'inline-block';
+    carregarVitrine();
+}
+function logout() {
+    userProfile = null;
+    cart = [];
+    document.getElementById('cliente-nome').textContent = '';
+    document.getElementById('btn-login').style.display = 'inline-block';
+    document.getElementById('btn-logout').style.display = 'none';
+    document.getElementById('vitrine').innerHTML = '';
+    document.getElementById('produtos-section').style.display = 'none';
+    document.getElementById('tracking-section').style.display = 'none';
+    atualizarCarrinhoUI();
+}
+async function carregarVitrine() {
+    const partners = await apiClient.get('/partners');
+    document.getElementById('vitrine').innerHTML = '<h2>Lojas parceiras</h2><div class="grid-2">' +
+        partners.map(p => `<div class="card" style="text-align:center; cursor:pointer;" data-id="${p.id}">
+            <div class="partner-logo">${p.logo}</div><strong>${p.name}</strong></div>`).join('') + '</div>';
+    document.querySelectorAll('#vitrine .card').forEach(c => c.addEventListener('click', () => abrirProdutos(c.dataset.id)));
+}
+async function abrirProdutos(partnerId) {
+    const products = await apiClient.get(`/partners/${partnerId}/products`);
+    const partner = (await apiClient.get('/partners')).find(p => p.id == partnerId);
+    document.getElementById('partner-title').textContent = partner.name;
+    document.getElementById('product-list').innerHTML = products.map(p => `
+        <div class="card" style="display:flex; justify-content:space-between;">
+            <span>${p.name} - R$ ${p.price.toFixed(2)}</span>
+            <button data-id="${p.id}" data-name="${p.name}" data-price="${p.price}">+</button>
+        </div>`).join('');
+    document.querySelectorAll('#product-list button').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.id, name = b.dataset.name, price = parseFloat(b.dataset.price);
+        const exist = cart.find(i => i.id === id);
+        if (exist) exist.qty++; else cart.push({ id, name, price, qty: 1 });
+        atualizarCarrinhoUI();
+        showToast(name + ' adicionado');
+    }));
+    document.getElementById('vitrine').style.display = 'none';
+    document.getElementById('produtos-section').style.display = 'block';
+    document.getElementById('tracking-section').style.display = 'none';
+}
+document.getElementById('btn-voltar').addEventListener('click', () => {
+    document.getElementById('produtos-section').style.display = 'none';
+    document.getElementById('vitrine').style.display = 'block';
+});
+function atualizarCarrinhoUI() {
+    const count = cart.reduce((s,i) => s + i.qty, 0);
+    document.getElementById('cart-count').textContent = count;
+    document.getElementById('cart-items').innerHTML = cart.map(i => 
+        `<div>${i.name} x${i.qty} - R$ ${(i.price*i.qty).toFixed(2)}</div>`).join('');
+    const total = cart.reduce((s,i) => s + i.price*i.qty, 0);
+    document.getElementById('cart-total').textContent = total.toFixed(2);
+}
+document.getElementById('cart-icon').addEventListener('click', () => {
+    document.getElementById('cart-panel').style.transform = 
+        document.getElementById('cart-panel').style.transform === 'translateY(0%)' ? 'translateY(100%)' : 'translateY(0%)';
+});
+document.getElementById('btn-checkout').addEventListener('click', async () => {
+    if (!userProfile) return showToast('Faça login');
+    if (cart.length === 0) return showToast('Carrinho vazio');
+    const total = cart.reduce((s,i) => s + i.price*i.qty, 0);
+    const order = await apiClient.post('/orders', {
+        items: cart, total, partnerId: 1, customerEmail: userProfile.email, taxa: 5.00
+    });
+    cart = [];
+    atualizarCarrinhoUI();
+    document.getElementById('cart-panel').style.transform = 'translateY(100%)';
+    rastrearPedido(order.id);
+    showToast('Pedido confirmado!');
+});
+function rastrearPedido(orderId) {
+    currentOrderId = orderId;
+    document.getElementById('produtos-section').style.display = 'none';
+    document.getElementById('vitrine').style.display = 'none';
+    document.getElementById('tracking-section').style.display = 'block';
+    document.getElementById('track-order-id').textContent = orderId;
+    if (trackingInterval) clearInterval(trackingInterval);
+    const update = async () => {
+        const order = await apiClient.get(`/orders/${orderId}`);
+        if (!order) return;
+        document.getElementById('track-status').textContent = order.status;
+        if (order.deliveryPersonId) {
+            document.getElementById('track-entregador').style.display = 'block';
+            document.getElementById('track-entregador-nome').textContent = 'ID ' + order.deliveryPersonId;
+        }
+        if (order.status === 'entregue') {
+            clearInterval(trackingInterval);
+            document.getElementById('rating-section').style.display = 'block';
+            // Som 8-bit opcional
+            // const ctx = new AudioContext(); const o = ctx.createOscillator(); o.type='square'; o.frequency.value=800; o.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+0.2);
+        }
+    };
+    update();
+    trackingInterval = setInterval(update, 3000);
+}
+// Avaliação
+document.getElementById('stars').addEventListener('click', e => {
+    if (e.target.classList.contains('star')) {
+        const val = e.target.dataset.value;
+        document.querySelectorAll('#stars .star').forEach(s => s.classList.remove('active'));
+        for (let i=1; i<=val; i++) document.querySelector(`#stars .star[data-value="${i}"]`).classList.add('active');
+        window.selectedRating = val;
+    }
+});
+document.getElementById('submit-rating').addEventListener('click', async () => {
+    await apiClient.post('/ratings', { orderId: currentOrderId, rating: window.selectedRating || 5, comment: document.getElementById('rating-comment').value });
+    document.getElementById('rating-section').style.display = 'none';
+    showToast('Avaliação enviada!');
+});
+// WhatsApp suporte
+document.getElementById('whatsapp-support').addEventListener('click', () => window.open('https://wa.me/5596991677854'));
+// Histórico
+document.getElementById('btn-historico').addEventListener('click', async () => {
+    if (!userProfile) return;
+    const orders = await apiClient.get(`/orders?customer=${userProfile.email}`);
+    document.getElementById('historico-panel').innerHTML = orders.map(o => `
+        <div class="card"><strong>#${o.id}</strong> - ${o.items.map(i=>i.name).join(', ')} | Total: R$ ${o.total.toFixed(2)} | Status: ${o.status}</div>
+    `).join('');
+});
+// Login/Logout
+document.getElementById('btn-login').addEventListener('click', loginMock);
+document.getElementById('btn-logout').addEventListener('click', logout);
+// Iniciar com usuário logado para demonstração
+loginMock();
+
+// ===================== MÓDULO ENTREGADOR =====================
+let map;
+function initMap() {
+    if (map) return;
+    map = L.map('map').setView([-0.8455, -52.5155], 15);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+}
+initMap();
+async function carregarEntregasEntregador() {
+    const entregas = await apiClient.get('/entregador/101/entregas');
+    const concluidas = entregas.filter(e => e.status === 'concluida');
+    const totalTaxas = concluidas.reduce((s,e) => s + e.taxa, 0);
+    document.getElementById('total-taxas').textContent = `R$ ${totalTaxas.toFixed(2)}`;
+    document.getElementById('comissao-valor').textContent = `R$ ${(totalTaxas*0.8).toFixed(2)}`;
+    document.getElementById('saldo-dia').textContent = `R$ ${(totalTaxas*0.8).toFixed(2)}`;
+}
+async function listarDisponiveis() {
+    const orders = await apiClient.get('/deliveries/available');
+    const div = document.getElementById('entregador-content');
+    if (orders.length === 0) { div.innerHTML = '<p>Nenhum pedido disponível.</p>'; return; }
+    div.innerHTML = orders.map(o => `
+        <div class="card"><strong>Pedido #${o.id}</strong> - ${o.items.map(i=>i.name).join(', ')} | Taxa: R$ ${o.taxa.toFixed(2)}
+        <button class="accept-btn" data-id="${o.id}">Aceitar</button></div>`).join('');
+    document.querySelectorAll('.accept-btn').forEach(b => b.addEventListener('click', async () => {
+        await apiClient.post('/deliveries/accept', { orderId: parseInt(b.dataset.id), deliveryPersonId: 101 });
+        showToast('Corrida aceita!');
+        listarDisponiveis();
+        carregarEntregasEntregador();
+    }));
+}
+async function listarEmAndamento() {
+    const entregas = await apiClient.get('/entregador/101/entregas');
+    const ativas = entregas.filter(e => e.status === 'em_andamento');
+    const div = document.getElementById('entregador-content');
+    if (ativas.length === 0) { div.innerHTML = '<p>Nenhuma entrega em andamento.</p>'; return; }
+    div.innerHTML = ativas.map(d => `
+        <div class="card"><strong>Entrega #${d.id}</strong> (Pedido #${d.orderId}) | Taxa: R$ ${d.taxa.toFixed(2)}
+        <button class="complete-btn" data-id="${d.id}">Finalizar</button></div>`).join('');
+    document.querySelectorAll('.complete-btn').forEach(b => b.addEventListener('click', async () => {
+        await apiClient.post('/deliveries/complete', { deliveryId: parseInt(b.dataset.id) });
+        showToast('Entrega finalizada!');
+        listarEmAndamento();
+        carregarEntregasEntregador();
+    }));
+}
+document.getElementById('btn-disponiveis').addEventListener('click', listarDisponiveis);
+document.getElementById('btn-em-andamento').addEventListener('click', listarEmAndamento);
+document.getElementById('btn-carteira-entregador').addEventListener('click', () => {
+    document.getElementById('entregador-content').innerHTML = '';
+    document.getElementById('carteira-entregador').style.display = 'block';
+});
+document.getElementById('btn-suporte-entregador').addEventListener('click', () => window.open('https://wa.me/5596991677854'));
+carregarEntregasEntregador();
+
+// ===================== MÓDULO ADMIN =====================
+function atualizarAdmin() {
+    carregarCaixa();
+    carregarDespesas();
+    carregarPedidosAdmin();
+}
+async function carregarCaixa() {
+    const entries = await apiClient.get('/admin/caixa');
+    const total = entries.reduce((s,e) => s + e.valor, 0);
+    document.getElementById('total-bruto').textContent = `R$ ${total.toFixed(2)}`;
+    document.getElementById('retencao').textContent = `R$ ${(total*0.2).toFixed(2)}`;
+    document.getElementById('lista-caixa').innerHTML = entries.map(e => `<div>${new Date(e.data).toLocaleString()} - R$ ${e.valor.toFixed(2)}</div>`).join('');
+}
+async function carregarDespesas() {
+    const expenses = await apiClient.get('/admin/despesas');
+    const total = expenses.reduce((s,e) => s + e.valor, 0);
+    document.getElementById('total-despesas').textContent = `R$ ${total.toFixed(2)}`;
+    document.getElementById('lista-despesas').innerHTML = expenses.map(e => `<div>${e.tipo}: R$ ${e.valor.toFixed(2)} (${e.descricao||''})</div>`).join('');
+}
+async function carregarPedidosAdmin() {
+    const orders = await apiClient.get('/admin/orders');
+    document.getElementById('lista-pedidos-admin').innerHTML = orders.map(o => `
+        <div class="card"><strong>#${o.id}</strong> (${o.customerEmail}) - ${o.status} | Total: R$ ${o.total.toFixed(2)}</div>
+    `).join('');
+}
+document.getElementById('add-caixa').addEventListener('click', async () => {
+    const val = parseFloat(document.getElementById('valor-taxa').value);
+    if (!val) return;
+    await apiClient.post('/admin/caixa', { valor: val, data: new Date().toISOString() });
+    document.getElementById('valor-taxa').value = '';
+    carregarCaixa();
+});
+document.getElementById('add-despesa').addEventListener('click', async () => {
+    const tipo = document.getElementById('tipo-despesa').value;
+    const valor = parseFloat(document.getElementById('valor-despesa').value);
+    const desc = document.getElementById('descricao-despesa').value;
+    if (!valor) return;
+    await apiClient.post('/admin/despesas', { tipo, valor, descricao: desc, data: new Date().toISOString() });
+    document.getElementById('valor-despesa').value = '';
+    carregarDespesas();
+});
+// Navegação interna admin
+document.querySelectorAll('.tab-btn-interno').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn-interno').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.admin-panel').forEach(p => p.style.display = 'none');
+        document.querySelector(`.admin-panel[data-panel="${btn.dataset.panel}"]`).style.display = 'block';
+        if (btn.dataset.panel === 'visao') renderGraficos();
+    });
+});
+// Gráficos
+function renderGraficos() {
+    const ctx1 = document.getElementById('grafico-financeiro').getContext('2d');
+    new Chart(ctx1, { type: 'line', data: { labels: ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'], datasets: [
+        { label:'Entradas', data:[150,200,180,220,170,190,210], borderColor:'#4caf50' },
+        { label:'Despesas', data:[30,25,40,35,28,32,38], borderColor:'#f85149' }
+    ]}});
+    const ctx2 = document.getElementById('grafico-despesas').getContext('2d');
+    new Chart(ctx2, { type: 'pie', data: { labels:['Combustível','Alimentação','Manutenção'], datasets:[{data:[120,80,50], backgroundColor:['#f39c12','#e74c3c','#3498db']}] }});
+}
+// Inicial admin
+atualizarAdmin();
+</script>
+</body>
+  </html>
