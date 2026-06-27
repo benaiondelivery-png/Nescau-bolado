@@ -1,642 +1,707 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Benaion Delivery - Ecossistema Completo</title>
-    <!-- Leaflet CSS + JS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <style>
-        :root {
-            --bg: #0f0c29;
-            --card: #24214a;
-            --primary: #ff6b6b;
-            --text: #e0e0e0;
-            --green: #4caf50;
-            --gold: #ffd700;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Segoe UI', system-ui, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            display: grid;
-            grid-template-rows: auto 1fr;
-        }
-        /* Barra de navegação entre módulos */
-        nav.tabs {
-            display: flex;
-            background: #1a1833;
-            overflow-x: auto;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-        .tab-btn {
-            padding: 0.8rem 1.2rem;
-            white-space: nowrap;
-            background: transparent;
-            border: none;
-            color: var(--text);
-            font-weight: bold;
-            font-size: 0.9rem;
-            cursor: pointer;
-            border-bottom: 3px solid transparent;
-            transition: 0.2s;
-        }
-        .tab-btn.active {
-            border-bottom-color: var(--primary);
-            color: var(--primary);
-        }
-        main {
-            padding: 1rem;
-            overflow-y: auto;
-        }
-        .module {
-            display: none;
-        }
-        .module.active {
-            display: block;
-        }
-        /* Estilos reutilizáveis */
-        .card {
-            background: var(--card);
-            border-radius: 16px;
-            padding: 1rem;
-            margin-bottom: 1rem;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-        }
-        button {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 0.7rem 1.2rem;
-            border-radius: 30px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        button:active { transform: scale(0.96); }
-        button.green { background: var(--green); }
-        button.whatsapp { background: #25D366; }
-        .toast {
-            position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #333;
-            color: white;
-            padding: 12px 24px;
-            border-radius: 30px;
-            z-index: 999;
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
-        .toast.show { opacity: 1; }
-        input, select, textarea {
-            background: #21262d;
-            border: 1px solid #30363d;
-            color: white;
-            border-radius: 10px;
-            padding: 0.6rem;
-            width: 100%;
-            margin: 0.3rem 0 0.8rem;
-        }
-        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.8rem; }
-        .partner-logo { font-size: 2.5rem; }
-        .stars { display: flex; gap: 4px; font-size: 1.8rem; cursor: pointer; }
-        .star { color: #555; }
-        .star.active { color: var(--gold); }
-        /* Mapa */
-        #map { height: 250px; border-radius: 16px; margin-bottom: 1rem; }
-        /* Responsivo */
-        @media (max-width: 600px) {
-            .tab-btn { font-size: 0.8rem; padding: 0.6rem; }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conhecendo a Verdade - Curso Bíblico</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      line-height: 1.6;
+      color: #1e1e1e;
+      background: #fafafa;
+      padding: 2rem 1rem;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .book {
+      background: #fff;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+      border-radius: 4px;
+    }
+    h1, h2, h3, h4 {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      color: #1e2b3c;
+      margin-top: 1.8rem;
+      margin-bottom: 0.5rem;
+    }
+    h1 { font-size: 2.4rem; text-align: center; margin-bottom: 0.2rem; }
+    h2 { font-size: 1.8rem; border-bottom: 2px solid #c9a84c; padding-bottom: 0.3rem; }
+    h3 { font-size: 1.4rem; color: #2c3e50; }
+    h4 { font-size: 1.2rem; color: #3d5a73; }
+    .subtitle { text-align: center; font-size: 1.2rem; color: #5a5a5a; margin-bottom: 2rem; }
+    .verse {
+      font-style: italic;
+      color: #3d5a73;
+      background: #f0f4f0;
+      padding: 0.8rem 1.2rem;
+      border-left: 6px solid #c9a84c;
+      margin: 1rem 0;
+      border-radius: 0 4px 4px 0;
+    }
+    .verse strong { font-style: normal; color: #1e2b3c; }
+    .key-verse {
+      background: #eef3e9;
+      padding: 1rem 1.5rem;
+      border-radius: 6px;
+      margin: 1.2rem 0;
+      text-align: center;
+      font-size: 1.1rem;
+    }
+    .key-verse span { display: block; font-weight: bold; margin-top: 0.3rem; }
+    ul, ol { padding-left: 1.8rem; margin: 0.6rem 0; }
+    li { margin-bottom: 0.3rem; }
+    .highlight { background: #fcf8e8; padding: 0.2rem 0.4rem; border-radius: 2px; }
+    .lesson {
+      margin-bottom: 2.8rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px dashed #ddd;
+    }
+    .lesson:last-of-type { border-bottom: none; }
+    .prayer {
+      background: #f6f4f0;
+      padding: 0.8rem 1.2rem;
+      border-radius: 6px;
+      font-style: italic;
+      margin: 0.8rem 0;
+    }
+    .question-box {
+      background: #f0f4fa;
+      padding: 0.8rem 1.2rem;
+      border-radius: 6px;
+      margin: 0.8rem 0;
+    }
+    .question-box strong { color: #1e3b4a; }
+    .summary {
+      background: #e8ede8;
+      padding: 1rem 1.5rem;
+      border-radius: 6px;
+      margin: 1rem 0;
+    }
+    .summary ul { list-style: none; padding-left: 0; }
+    .summary li::before { content: "✔ "; color: #2b6b4a; font-weight: bold; }
+    .challenge {
+      background: #fcf4e8;
+      padding: 1rem 1.5rem;
+      border-radius: 6px;
+      margin: 1rem 0;
+    }
+    .memorize {
+      text-align: center;
+      font-size: 1.15rem;
+      background: #f7f4ee;
+      padding: 0.8rem;
+      border-radius: 6px;
+      margin: 1rem 0;
+      border: 1px solid #d4c9b0;
+    }
+    .toc {
+      background: #f9f7f2;
+      padding: 1.2rem 1.8rem;
+      border-radius: 6px;
+      margin: 1.5rem 0;
+    }
+    .toc a { text-decoration: none; color: #1e3b4a; }
+    .toc a:hover { text-decoration: underline; }
+    .cover {
+      text-align: center;
+      padding: 3rem 1rem 2rem;
+      background: #1e2b3c;
+      color: #f5f0e6;
+      border-radius: 6px;
+      margin-bottom: 2rem;
+    }
+    .cover h1 { color: #f5f0e6; font-size: 3rem; border: none; }
+    .cover .sub { color: #c9a84c; font-size: 1.5rem; margin: 0.5rem 0; }
+    .cover .ref { font-size: 1.1rem; color: #b8b0a0; margin-top: 1rem; }
+    .footer-note {
+      text-align: center;
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #ccc;
+      font-size: 0.95rem;
+      color: #555;
+    }
+    hr { margin: 2rem 0; border: 1px solid #e0dcd0; }
+    @media print {
+      body { background: #fff; padding: 0.2in; }
+      .book { box-shadow: none; padding: 0; }
+      .cover { background: #1e2b3c !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .verse, .prayer, .question-box, .summary, .challenge, .toc, .key-verse { background: #f4f4f4 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .lesson { page-break-inside: avoid; }
+      h2 { page-break-after: avoid; }
+    }
+  </style>
 </head>
 <body>
-<nav class="tabs">
-    <button class="tab-btn active" data-module="cliente">🍰 Cliente</button>
-    <button class="tab-btn" data-module="entregador">🏍️ Entregador</button>
-    <button class="tab-btn" data-module="admin">📊 Admin</button>
-</nav>
+<div class="book">
 
-<main>
-    <!-- Módulo Cliente -->
-    <div id="modulo-cliente" class="module active">
-        <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-weight:bold; font-size:1.2rem;">Benaion Delivery</span>
-            <div>
-                <span id="cliente-nome"></span>
-                <button id="btn-login" style="display:none;">Login Google</button>
-                <button id="btn-logout" style="display:none;">Sair</button>
-                <span style="margin-left:1rem; cursor:pointer;" id="cart-icon">🛒 <span id="cart-count">0</span></span>
-            </div>
-        </div>
+  <!-- CAPA -->
+  <div class="cover">
+    <h1>CONHECENDO A VERDADE</h1>
+    <div class="sub">Um Curso Bíblico em 15 Lições</div>
+    <div style="font-size:1.2rem; margin:1.5rem 0;">“Conhecereis a verdade, e a verdade vos libertará.”<br>— João 8:32</div>
+    <div class="ref">15 Lições sobre a Fé Cristã</div>
+  </div>
 
-        <!-- Vitrine de parceiros -->
-        <div id="vitrine"></div>
+  <!-- FOLHA DE ROSTO -->
+  <div style="text-align:center; margin:3rem 0 2rem;">
+    <h1 style="font-size:2.2rem; border:none;">CONHECENDO A VERDADE</h1>
+    <p style="font-size:1.3rem; color:#3d5a73;">Um Curso Bíblico em 15 Lições</p>
+    <p style="font-style:italic; color:#5a5a5a;">Baseado nas Escrituras Sagradas</p>
+    <div class="verse" style="display:inline-block; margin-top:1rem;">“Santifica-os na verdade; a tua palavra é a verdade.”<br>— João 17:17</div>
+  </div>
 
-        <!-- Lista de produtos -->
-        <div id="produtos-section" style="display:none;">
-            <button id="btn-voltar" style="background:none; color:var(--primary);">← Voltar</button>
-            <h2 id="partner-title"></h2>
-            <div id="product-list"></div>
-        </div>
+  <!-- SUMÁRIO -->
+  <div class="toc">
+    <h2 style="border-bottom:none; margin-top:0;">Sumário</h2>
+    <p><strong>Introdução Geral</strong> ................................... 7</p>
+    <p><strong>PARTE 1 – FUNDAMENTOS DA FÉ</strong></p>
+    <ul>
+      <li><a href="#l1">Lição 1 – A Bíblia É Realmente Confiável?</a> .......... 9</li>
+      <li><a href="#l2">Lição 2 – Deus Realmente Existe?</a> .................... 17</li>
+      <li><a href="#l3">Lição 3 – Quem É Jesus?</a> ............................ 25</li>
+    </ul>
+    <p><strong>PARTE 2 – O PROBLEMA DO PECADO</strong></p>
+    <ul><li><a href="#l4">Lição 4 – Se Deus É Bom, Por Que Existe o Mal?</a> .... 33</li></ul>
+    <p><strong>PARTE 3 – A SALVAÇÃO EM CRISTO</strong></p>
+    <ul><li><a href="#l5">Lição 5 – Como Posso Ser Salvo?</a> .................... 41</li></ul>
+    <p><strong>PARTE 4 – A VIDA CRISTÃ</strong></p>
+    <ul>
+      <li><a href="#l6">Lição 6 – Quem É o Espírito Santo?</a> ................. 49</li>
+      <li><a href="#l7">Lição 7 – Como Falar com Deus?</a> .................... 57</li>
+      <li><a href="#l8">Lição 8 – O Que Acontece Quando Morremos?</a> ......... 65</li>
+      <li><a href="#l9">Lição 9 – O Céu e o Inferno Realmente Existem?</a> ... 73</li>
+      <li><a href="#l10">Lição 10 – Jesus Vai Voltar?</a> ...................... 81</li>
+      <li><a href="#l11">Lição 11 – O Que É o Batismo?</a> .................... 89</li>
+      <li><a href="#l12">Lição 12 – Por Que Devo Congregar?</a> ............... 97</li>
+    </ul>
+    <p><strong>PARTE 5 – CRESCIMENTO E PERSEVERANÇA</strong></p>
+    <ul>
+      <li><a href="#l13">Lição 13 – Como Crescer na Vida Cristã?</a> ........... 105</li>
+      <li><a href="#l14">Lição 14 – Como Identificar Falsos Ensinos?</a> ...... 113</li>
+    </ul>
+    <p><strong>PARTE 6 – A DECISÃO FINAL</strong></p>
+    <ul><li><a href="#l15">Lição 15 – O Maior Convite da Bíblia</a> ............ 121</li></ul>
+    <p><a href="#conclusao">Conclusão do Curso</a> ............................. 129</p>
+    <p><a href="#anotacoes">Espaço para Anotações</a> .......................... 133</p>
+  </div>
 
-        <!-- Carrinho (painel inferior) -->
-        <div id="cart-panel" style="position:fixed; bottom:0; left:0; right:0; background:#1a1833; padding:1rem; border-radius:20px 20px 0 0; transform:translateY(100%); transition:0.3s; z-index:99; max-height:60vh; overflow-y:auto;">
-            <h3>Carrinho</h3>
-            <div id="cart-items"></div>
-            <p><strong>Total: R$ <span id="cart-total">0.00</span></strong></p>
-            <button class="green" id="btn-checkout">Finalizar Pedido</button>
-        </div>
+  <!-- INTRODUÇÃO GERAL -->
+  <div style="margin:2rem 0;">
+    <h2>Introdução Geral</h2>
+    <p>Bem-vindo ao curso bíblico <strong>Conhecendo a Verdade</strong>.</p>
+    <p>Este material foi preparado com um propósito claro: ajudá-lo a compreender os fundamentos da fé cristã por meio da própria Palavra de Deus.</p>
+    <p>Em um mundo com tantas vozes, religiões e filosofias, a Bíblia se apresenta como a revelação divina – um guia confiável para conhecer a Deus e entender Seu plano para a humanidade.</p>
+    <p>Ao longo destas quinze lições, você percorrerá uma jornada que começa com perguntas essenciais e avança até temas profundos como o sentido do sofrimento, a salvação, a vida eterna e o chamado para seguir a Cristo.</p>
+    <p>Que este estudo não seja apenas uma aquisição de conhecimento, mas um encontro transformador com a verdade que liberta.</p>
+  </div>
 
-        <!-- Rastreamento + avaliação -->
-        <div id="tracking-section" style="display:none;">
-            <div class="card">
-                <h3>Pedido #<span id="track-order-id"></span></h3>
-                <p>Status: <span id="track-status"></span></p>
-                <p id="track-entregador" style="display:none;">Entregador: <span id="track-entregador-nome"></span></p>
-                <button class="whatsapp" id="whatsapp-support">💬 Suporte WhatsApp</button>
-            </div>
-            <div id="rating-section" style="display:none;" class="card">
-                <p>Avalie sua entrega:</p>
-                <div class="stars" id="stars">
-                    <span class="star" data-value="1">★</span><span class="star" data-value="2">★</span><span class="star" data-value="3">★</span><span class="star" data-value="4">★</span><span class="star" data-value="5">★</span>
-                </div>
-                <textarea id="rating-comment" placeholder="Comentário (opcional)"></textarea>
-                <button id="submit-rating">Enviar</button>
-            </div>
-        </div>
-        <button id="btn-historico" style="display:none; margin-top:1rem;">📜 Meus Pedidos</button>
-        <div id="historico-panel"></div>
+  <hr>
+
+  <!-- ======================== LIÇÕES ======================== -->
+
+  <!-- LIÇÃO 1 -->
+  <div class="lesson" id="l1">
+    <h2>LIÇÃO 1 – A BÍBLIA É REALMENTE CONFIÁVEL?</h2>
+    <div class="key-verse"><span>Versículo-chave</span>“Santifica-os na verdade; a tua palavra é a verdade.”<br>— João 17:17</div>
+    <p><strong>Tema:</strong> Podemos confiar na Bíblia como a Palavra de Deus?</p>
+    <p><strong>Objetivo:</strong> Entender o que a própria Bíblia afirma sobre si mesma; conhecer as evidências de sua inspiração; compreender por que ela é confiável; desenvolver confiança para estudá-la.</p>
+    <div class="prayer"><strong>Oração Inicial:</strong> “Senhor Deus, se a Bíblia é realmente a Tua Palavra, abre nosso entendimento para compreendê-la. Que possamos buscar a verdade com sinceridade e humildade. Em nome de Jesus. Amém.”</div>
+    <p><strong>Leitura Bíblica:</strong> 2 Timóteo 3:16–17; 2 Pedro 1:20–21; João 17:17; Salmo 119:160; Isaías 40:8.</p>
+    <h4>Estudo Bíblico</h4>
+    <p><strong>1. Quem inspirou as Escrituras?</strong><br>“Toda a Escritura é inspirada por Deus...” — A Bíblia afirma que sua origem é divina.</p>
+    <p><strong>2. Como Deus comunicou Sua mensagem?</strong><br>“Homens falaram da parte de Deus, movidos pelo Espírito Santo.” — Os autores foram guiados por Deus.</p>
+    <p><strong>3. O que Jesus pensava sobre a Palavra?</strong><br>“A tua palavra é a verdade.” — Jesus tratava as Escrituras como verdade confiável.</p>
+    <p><strong>4. A Palavra de Deus muda?</strong><br>“A erva seca, a flor cai, mas a palavra de nosso Deus permanece para sempre.” (Isaías 40:8)</p>
+    <p><strong>5. Contém erros?</strong><br>“A soma da tua palavra é a verdade.” (Salmo 119:160)</p>
+    <p><strong>6. Para que serve?</strong><br>Para ensino, perseverança, esperança e encorajamento (Romanos 15:4).</p>
+    <p><strong>7. Pode transformar?</strong><br>“A Palavra de Deus é viva e eficaz.” (Hebreus 4:12)</p>
+    <div class="question-box">
+      <strong>Perguntas frequentes:</strong><br>
+      <strong>A Bíblia foi alterada?</strong> — Milhares de manuscritos antigos mostram que o conteúdo foi preservado com fidelidade.<br>
+      <strong>Por que tantas traduções?</strong> — As línguas mudam; as traduções buscam transmitir a mesma mensagem com linguagem atual.
     </div>
-
-    <!-- Módulo Entregador -->
-    <div id="modulo-entregador" class="module">
-        <div class="card" style="display:flex; justify-content:space-between;">
-            <span>Olá, <strong id="entregador-nome">Carlos (ID:101)</strong></span>
-            <span style="background:var(--green); padding:0.3rem 0.8rem; border-radius:20px;" id="saldo-dia">R$ 0,00</span>
-        </div>
-        <div class="grid-2">
-            <button id="btn-disponiveis">📋 Disponíveis</button>
-            <button id="btn-em-andamento">🏍️ Em Andamento</button>
-            <button id="btn-carteira-entregador">💰 Carteira</button>
-            <button class="whatsapp" id="btn-suporte-entregador">📞 Suporte</button>
-        </div>
-        <div id="map"></div>
-        <div id="entregador-content"></div>
-        <div id="carteira-entregador" style="display:none;" class="card">
-            <h3>Ganhos de hoje</h3>
-            <p>Total taxas: <span id="total-taxas">R$ 0,00</span></p>
-            <p>Sua comissão (80%): <span style="color:var(--gold); font-size:1.5rem;" id="comissao-valor">R$ 0,00</span></p>
-        </div>
+    <div class="summary">
+      <strong>Resumo:</strong>
+      <ul>
+        <li>A Bíblia afirma ser inspirada por Deus.</li>
+        <li>Os escritores foram guiados pelo Espírito Santo.</li>
+        <li>Jesus reconheceu as Escrituras como verdade.</li>
+        <li>A Palavra de Deus permanece para sempre.</li>
+        <li>Ela foi escrita para ensinar, corrigir e conduzir à salvação.</li>
+      </ul>
     </div>
-
-    <!-- Módulo Admin -->
-    <div id="modulo-admin" class="module">
-        <div class="grid-2" style="margin-bottom:1rem;">
-            <button class="tab-btn-interno active" data-panel="caixa">💰 Caixa</button>
-            <button class="tab-btn-interno" data-panel="despesas">📉 Despesas</button>
-            <button class="tab-btn-interno" data-panel="pedidos">📦 Pedidos</button>
-            <button class="tab-btn-interno" data-panel="visao">📊 Visão</button>
-        </div>
-        <div id="admin-panels">
-            <!-- Caixa -->
-            <div data-panel="caixa" class="admin-panel active">
-                <div class="card">
-                    <h3>Registrar entrada</h3>
-                    <input type="number" id="valor-taxa" placeholder="Valor da taxa" step="0.01">
-                    <button id="add-caixa">Adicionar</button>
-                    <p>Total bruto: <span id="total-bruto">R$ 0,00</span> | Retenção 20%: <span style="color:var(--primary);" id="retencao">R$ 0,00</span></p>
-                    <div id="lista-caixa"></div>
-                </div>
-            </div>
-            <!-- Despesas -->
-            <div data-panel="despesas" class="admin-panel" style="display:none;">
-                <div class="card">
-                    <h3>Lançar despesa</h3>
-                    <select id="tipo-despesa">
-                        <option value="combustivel">⛽ Combustível</option>
-                        <option value="alimentacao">🍲 Alimentação</option>
-                        <option value="manutencao">🔧 Manutenção</option>
-                    </select>
-                    <input type="number" id="valor-despesa" placeholder="Valor" step="0.01">
-                    <input type="text" id="descricao-despesa" placeholder="Descrição">
-                    <button id="add-despesa">Lançar</button>
-                    <p>Total despesas: <span style="color:#f85149;" id="total-despesas">R$ 0,00</span></p>
-                    <div id="lista-despesas"></div>
-                </div>
-            </div>
-            <!-- Pedidos -->
-            <div data-panel="pedidos" class="admin-panel" style="display:none;">
-                <div class="card">
-                    <h3>Todos os pedidos</h3>
-                    <div id="lista-pedidos-admin"></div>
-                </div>
-            </div>
-            <!-- Visão Geral -->
-            <div data-panel="visao" class="admin-panel" style="display:none;">
-                <div class="card">
-                    <h3>Visão dos últimos 7 dias</h3>
-                    <canvas id="grafico-financeiro" height="80"></canvas>
-                    <canvas id="grafico-despesas" height="80" style="margin-top:1rem;"></canvas>
-                </div>
-            </div>
-        </div>
+    <div class="challenge">
+      <strong>Desafio da semana:</strong> Leia diariamente um capítulo do Evangelho de Marcos. Antes da leitura, ore: “Senhor, se esta é a Tua Palavra, ajuda-me a entendê-la e a viver de acordo com ela.” Anote uma verdade aprendida em cada capítulo.
     </div>
-</main>
+    <div class="memorize"><strong>Versículo para memorizar:</strong> “Santifica-os na verdade; a tua palavra é a verdade.” — João 17:17</div>
+    <div class="prayer"><strong>Oração final:</strong> “Pai Celestial, obrigado por nos dares a Tua Palavra. Dá-nos humildade para aprendê-la, sabedoria para compreendê-la e coragem para vivê-la. Em nome de Jesus. Amém.”</div>
+  </div>
 
-<div class="toast" id="toast"></div>
+  <!-- LIÇÃO 2 -->
+  <div class="lesson" id="l2">
+    <h2>LIÇÃO 2 – DEUS REALMENTE EXISTE?</h2>
+    <div class="key-verse"><span>Versículo-chave</span>“Porque os atributos invisíveis de Deus... claramente se reconhecem... por meio das coisas que foram criadas.”<br>— Romanos 1:20</div>
+    <p><strong>Tema:</strong> É possível conhecer a existência de Deus?</p>
+    <div class="prayer"><strong>Oração Inicial:</strong> “Senhor Deus, se Tu realmente existes, revela-Te a nós por meio da Tua Palavra. Em nome de Jesus. Amém.”</div>
+    <p><strong>Leitura:</strong> Gênesis 1:1; Salmo 19:1–4; Romanos 1:18–25; Jeremias 29:13; Hebreus 11:6.</p>
+    <h4>Estudo</h4>
+    <p><strong>1. Como a Bíblia começa?</strong> — “No princípio criou Deus os céus e a terra.” (Gênesis 1:1)</p>
+    <p><strong>2. O que a criação revela?</strong> — “Os céus proclamam a glória de Deus.” (Salmo 19:1)</p>
+    <p><strong>3. Como conhecemos Deus?</strong> — A criação revela Seu poder e divindade (Romanos 1:20).</p>
+    <p><strong>4. Por que muitos não reconhecem Deus?</strong> — Porque escolheram não honrá-Lo (Romanos 1:21–25).</p>
+    <p><strong>5. Deus pode ser encontrado?</strong> — “Buscar-me-eis e me achareis quando me buscardes de todo o coração.” (Jeremias 29:13)</p>
+    <p><strong>6. O que é necessário?</strong> — Crer que Deus existe e que recompensa aqueles que O buscam (Hebreus 11:6).</p>
+    <div class="question-box">
+      <strong>Perguntas:</strong><br>
+      <strong>Por que não podemos vê-Lo?</strong> — Deus é Espírito (João 4:24), mas revela-Se pela criação, Escrituras e em Jesus.<br>
+      <strong>Quem criou Deus?</strong> — Deus é eterno (Salmo 90:2).<br>
+      <strong>A ciência prova ou desaprova?</strong> — Ciência e Bíblia são complementares.
+    </div>
+    <div class="summary">
+      <strong>Resumo:</strong>
+      <ul>
+        <li>A Bíblia apresenta Deus como o Criador.</li>
+        <li>A criação revela Seu poder e sabedoria.</li>
+        <li>Deus promete ser encontrado por quem O busca sinceramente.</li>
+        <li>A fé bíblica convida a conhecer Deus e confiar nEle.</li>
+      </ul>
+    </div>
+    <div class="memorize"><strong>Versículo:</strong> “Porque os atributos invisíveis de Deus... claramente se reconhecem... por meio das coisas que foram criadas.” — Romanos 1:20</div>
+  </div>
 
-<script>
-// ===================== API CLIENT SIMULADO =====================
-const apiClient = {
-    storage: {
-        partners: [
-            { id:1, name:'Bolos da Vovó', logo:'🍰', products:[
-                {id:101,name:'Bolo de Cenoura',price:25},{id:102,name:'Bolo de Chocolate',price:28},{id:103,name:'Torta de Limão',price:22}
-            ]},
-            { id:2, name:'Naturalize', logo:'🥗', products:[
-                {id:201,name:'Salada Caesar',price:18},{id:202,name:'Suco Detox',price:12},{id:203,name:'Wrap Integral',price:20}
-            ]},
-            { id:3, name:'Sucos do Jari', logo:'🧃', products:[
-                {id:301,name:'Açaí 500ml',price:15},{id:302,name:'Copo de Frutas',price:10}
-            ]}
-        ],
-        orders: [],
-        deliveries: [],
-        finances: { entries: [], expenses: [] },
-        ratings: []
-    },
-    init() {
-        const saved = localStorage.getItem('benaion_db');
-        if (saved) this.storage = JSON.parse(saved);
-        else this._save();
-    },
-    _save() { localStorage.setItem('benaion_db', JSON.stringify(this.storage)); },
-    async request(endpoint, options={}) {
-        await new Promise(r => setTimeout(r, 200 + Math.random()*300));
-        const method = options.method || 'GET';
-        const body = options.body ? JSON.parse(options.body) : null;
+  <!-- LIÇÃO 3 -->
+  <div class="lesson" id="l3">
+    <h2>LIÇÃO 3 – QUEM É JESUS?</h2>
+    <div class="key-verse"><span>Versículo-chave</span>“Tu és o Cristo, o Filho do Deus vivo.”<br>— Mateus 16:16</div>
+    <p><strong>Tema:</strong> Jesus é apenas um grande mestre ou é realmente o Filho de Deus?</p>
+    <div class="prayer"><strong>Oração Inicial:</strong> “Senhor Deus, queremos conhecer melhor a Jesus. Abre nosso entendimento para compreendermos quem Ele é. Em nome de Jesus. Amém.”</div>
+    <p><strong>Leitura:</strong> João 1:1–14; Mateus 16:13–17; João 14:6; Colossenses 1:15–20; João 20:30–31.</p>
+    <h4>Estudo</h4>
+    <p><strong>1. Quem é Jesus?</strong> — “No princípio era o Verbo... e o Verbo era Deus... e o Verbo se fez carne.” (João 1:1,14)</p>
+    <p><strong>2. Pedro respondeu:</strong> “Tu és o Cristo, o Filho do Deus vivo.”</p>
+    <p><strong>3. Jesus declarou:</strong> “Eu sou o caminho, a verdade e a vida. Ninguém vem ao Pai senão por mim.” (João 14:6)</p>
+    <p><strong>4. Paulo ensina:</strong> Jesus é a imagem do Deus invisível, todas as coisas foram criadas por Ele (Colossenses 1:15–17).</p>
+    <p><strong>5. João escreveu</strong> para que creiam que Jesus é o Cristo, o Filho de Deus (João 20:30–31).</p>
+    <p><strong>6. Jesus demonstrou amor:</strong> “O Filho do Homem não veio para ser servido, mas para servir e dar a sua vida em resgate por muitos.” (Marcos 10:45)</p>
+    <p><strong>7. Ressurreição:</strong> O túmulo vazio e os anjos anunciaram: “Ele não está aqui; ressuscitou.” (Lucas 24)</p>
+    <div class="question-box">
+      <strong>Perguntas:</strong><br>
+      <strong>Jesus realmente existiu?</strong> — Sim, confirmado por historiadores como Josefo e Tácito.<br>
+      <strong>Por que Cristo?</strong> — Significa “Ungido” ou “Messias”.<br>
+      <strong>Jesus é Deus ou Filho?</strong> — A Bíblia afirma Sua divindade e filiação.
+    </div>
+    <div class="summary">
+      <strong>Resumo:</strong>
+      <ul>
+        <li>Jesus é o Cristo, o Messias prometido.</li>
+        <li>Veio para revelar Deus e salvar a humanidade.</li>
+        <li>Afirmou ser o caminho, a verdade e a vida.</li>
+        <li>Sua morte e ressurreição estão no centro da fé cristã.</li>
+      </ul>
+    </div>
+    <div class="memorize"><strong>Versículo:</strong> “Eu sou o caminho, a verdade e a vida; ninguém vem ao Pai senão por mim.” — João 14:6</div>
+  </div>
 
-        // Simulação de endpoints
-        if (endpoint === '/partners' && method === 'GET') return this.storage.partners.map(p => ({id:p.id,name:p.name,logo:p.logo}));
-        if (endpoint.startsWith('/partners/') && endpoint.endsWith('/products')) {
-            const id = parseInt(endpoint.split('/')[2]);
-            const p = this.storage.partners.find(p => p.id === id);
-            return p ? p.products : [];
-        }
-        if (endpoint === '/orders' && method === 'POST') {
-            const order = { id: Date.now(), ...body, status: 'confirmado', createdAt: new Date().toISOString(), deliveryPersonId: null };
-            this.storage.orders.push(order);
-            this._save();
-            return order;
-        }
-        if (endpoint.startsWith('/orders?customer=')) {
-            const email = endpoint.split('=')[1];
-            return this.storage.orders.filter(o => o.customerEmail === email);
-        }
-        const orderMatch = endpoint.match(/^\/orders\/(\d+)$/);
-        if (orderMatch && method === 'GET') {
-            const order = this.storage.orders.find(o => o.id == orderMatch[1]);
-            return order || null;
-        }
-        if (endpoint === '/deliveries/available' && method === 'GET') {
-            return this.storage.orders.filter(o => !o.deliveryPersonId && o.status === 'confirmado');
-        }
-        if (endpoint === '/deliveries/accept' && method === 'POST') {
-            const { orderId, deliveryPersonId } = body;
-            const order = this.storage.orders.find(o => o.id === orderId);
-            if (!order) throw new Error('Pedido não encontrado');
-            if (order.deliveryPersonId) throw new Error('Já atribuído');
-            order.deliveryPersonId = deliveryPersonId;
-            order.status = 'em_entrega';
-            this.storage.deliveries.push({
-                id: Date.now(), orderId, deliveryPersonId, taxa: 5.00, status: 'em_andamento', startedAt: new Date().toISOString()
-            });
-            this._save();
-            return { success: true };
-        }
-        if (endpoint === '/deliveries/complete' && method === 'POST') {
-            const { deliveryId } = body;
-            const delivery = this.storage.deliveries.find(d => d.id === deliveryId);
-            if (!delivery) throw new Error('Entrega não encontrada');
-            delivery.status = 'concluida';
-            delivery.completedAt = new Date().toISOString();
-            const order = this.storage.orders.find(o => o.id === delivery.orderId);
-            if (order) order.status = 'entregue';
-            this._save();
-            return { success: true };
-        }
-        if (endpoint.startsWith('/entregador/') && endpoint.endsWith('/entregas')) {
-            const id = parseInt(endpoint.split('/')[2]);
-            return this.storage.deliveries.filter(d => d.deliveryPersonId === id);
-        }
-        if (endpoint === '/ratings' && method === 'POST') {
-            this.storage.ratings.push(body);
-            this._save();
-            return { success: true };
-        }
-        if (endpoint === '/admin/caixa' && method === 'POST') {
-            this.storage.finances.entries.push({ ...body, id: Date.now() });
-            this._save();
-            return { success: true };
-        }
-        if (endpoint === '/admin/caixa' && method === 'GET') return this.storage.finances.entries;
-        if (endpoint === '/admin/despesas' && method === 'POST') {
-            this.storage.finances.expenses.push({ ...body, id: Date.now() });
-            this._save();
-            return { success: true };
-        }
-        if (endpoint === '/admin/despesas' && method === 'GET') return this.storage.finances.expenses;
-        if (endpoint === '/admin/orders' && method === 'GET') return this.storage.orders;
-        throw new Error('Endpoint não encontrado');
-    },
-    get: (url) => apiClient.request(url),
-    post: (url, data) => apiClient.request(url, { method: 'POST', body: JSON.stringify(data) })
-};
-apiClient.init();
+  <!-- LIÇÃO 4 -->
+  <div class="lesson" id="l4">
+    <h2>LIÇÃO 4 – SE DEUS É BOM, POR QUE EXISTE O MAL?</h2>
+    <div class="key-verse"><span>Versículo-chave</span>“Sabemos que Deus age em todas as coisas para o bem daqueles que o amam.”<br>— Romanos 8:28</div>
+    <p><strong>Tema:</strong> Entendendo a origem do mal, do sofrimento e a esperança.</p>
+    <div class="prayer"><strong>Oração:</strong> “Senhor Deus, muitas vezes não entendemos o sofrimento. Ensina-nos a confiar em Ti mesmo quando não compreendemos. Em nome de Jesus. Amém.”</div>
+    <p><strong>Leitura:</strong> Gênesis 2:15–17; 3:1–19; Romanos 5:12; João 16:33; Apocalipse 21:3–4.</p>
+    <h4>Estudo</h4>
+    <p><strong>1. Deus criou um mundo mau?</strong> — “Deus viu tudo quanto havia feito, e eis que era muito bom.” (Gênesis 1:31)</p>
+    <p><strong>2. O que Deus ordenou?</strong> — Liberdade para obedecer ou desobedecer (Gênesis 2:16–17).</p>
+    <p><strong>3. Como o pecado entrou?</strong> — Adão e Eva escolheram desobedecer (Gênesis 3).</p>
+    <p><strong>4. Consequência:</strong> “O pecado entrou no mundo por um só homem, e pelo pecado, a morte.” (Romanos 5:12)</p>
+    <p><strong>5. Jesus prometeu ausência de sofrimento?</strong> — Não, mas prometeu Sua presença e vitória (João 16:33).</p>
+    <p><strong>6. Deus transforma o sofrimento em bem?</strong> — Romanos 8:28.</p>
+    <p><strong>7. O sofrimento será eterno?</strong> — Não. Deus promete um novo céu e nova terra sem dor (Apocalipse 21:3–4).</p>
+    <div class="summary">
+      <strong>Resumo:</strong>
+      <ul>
+        <li>Deus criou o mundo muito bom.</li>
+        <li>O pecado entrou pela desobediência humana.</li>
+        <li>O sofrimento faz parte deste mundo.</li>
+        <li>Jesus prometeu estar conosco.</li>
+        <li>Deus promete um futuro sem dor.</li>
+      </ul>
+    </div>
+    <div class="memorize"><strong>Versículo:</strong> “Sabemos que Deus age em todas as coisas para o bem daqueles que o amam.” — Romanos 8:28</div>
+  </div>
 
-// ===================== UTILITÁRIOS =====================
-function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2000);
-}
+  <!-- LIÇÃO 5 -->
+  <div class="lesson" id="l5">
+    <h2>LIÇÃO 5 – COMO POSSO SER SALVO?</h2>
+    <div class="key-verse"><span>Versículo-chave</span>“Porque pela graça sois salvos, mediante a fé; e isto não vem de vós; é dom de Deus.”<br>— Efésios 2:8</div>
+    <p><strong>Tema:</strong> A salvação é um presente de Deus por meio de Jesus Cristo.</p>
+    <div class="prayer"><strong>Oração:</strong> “Senhor Deus, queremos compreender o Teu plano de salvação. Abre nosso entendimento. Em nome de Jesus. Amém.”</div>
+    <p><strong>Leitura:</strong> Romanos 3:23; 6:23; João 3:16–18; Efésios 2:8–10; Atos 16:30–31; 1 João 1:9.</p>
+    <h4>Estudo</h4>
+    <p><strong>1. Todos precisam de salvação?</strong> — “Pois todos pecaram e carecem da glória de Deus.” (Romanos 3:23)</p>
+    <p><strong>2. Consequência do pecado:</strong> “O salário do pecado é a morte, mas o dom gratuito de Deus é a vida eterna.” (Romanos 6:23)</p>
+    <p><strong>3. Por que Deus enviou Jesus?</strong> — Por amor, para salvar (João 3:16–17).</p>
+    <p><strong>4. Como recebemos?</strong> — Pela graça, mediante a fé (Efésios 2:8–9).</p>
+    <p><strong>5. Boas obras?</strong> — São resultado, não causa da salvação (Efésios 2:10).</p>
+    <p><strong>6. O que devo fazer?</strong> — “Crê no Senhor Jesus e serás salvo.” (Atos 16:31)</p>
+    <p><strong>7. Confessando pecados:</strong> Deus é fiel para perdoar (1 João 1:9).</p>
+    <div class="summary">
+      <strong>Resumo:</strong>
+      <ul>
+        <li>Todos pecaram.</li>
+        <li>O pecado separa o ser humano de Deus.</li>
+        <li>Deus enviou Jesus por amor.</li>
+        <li>A salvação é um dom recebido pela graça mediante a fé.</li>
+        <li>Quem confessa seus pecados encontra perdão.</li>
+      </ul>
+    </div>
+    <div class="memorize"><strong>Versículo:</strong> “Porque pela graça sois salvos, mediante a fé; e isto não vem de vós; é dom de Deus.” — Efésios 2:8</div>
+  </div>
 
-// ===================== NAVEGAÇÃO ENTRE MÓDULOS =====================
-document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
-        document.getElementById('modulo-' + btn.dataset.module).classList.add('active');
-        if (btn.dataset.module === 'entregador') initMap();
-        if (btn.dataset.module === 'admin') atualizarAdmin();
-    });
-});
+  <!-- LIÇÃO 6 -->
+  <div class="lesson" id="l6">
+    <h2>LIÇÃO 6 – QUEM É O ESPÍRITO SANTO?</h2>
+    <div class="key-verse"><span>Versículo-chave</span>“Mas o Consolador, o Espírito Santo... esse vos ensinará todas as coisas.”<br>— João 14:26</div>
+    <p><strong>Tema:</strong> O Espírito Santo é quem? O que Ele faz?</p>
+    <div class="prayer"><strong>Oração:</strong> “Senhor Deus, pedimos que o Teu Espírito Santo nos guie durante este estudo. Dá-nos entendimento. Em nome de Jesus. Amém.”</div>
+    <p><strong>Leitura:</strong> João 14:16–17,26; 16:7–15; Atos 1:8; Gálatas 5:22–23; Efésios 4:30.</p>
+    <h4>Estudo</h4>
+    <p><strong>1. Quem Jesus prometeu enviar?</strong> — O Consolador, o Espírito da verdade (João 14:16–17).</p>
+    <p><strong>2. O que Ele faz?</strong> — Ensina e faz lembrar os ensinamentos de Jesus (João 14:26).</p>
+    <p><strong>3. Outra missão:</strong> Guia em toda a verdade (João 16:13).</p>
+    <p><strong>4. Para quem aponta?</strong> — Glorifica Jesus (João 16:14).</p>
+    <p><strong>5. Que poder concede?</strong> — Capacita para testemunhar (Atos 1:8).</p>
+    <p><strong>6. Frutos do Espírito:</strong> amor, alegria, paz, paciência, bondade, benignidade, fidelidade, mansidão, domínio próprio (Gálatas 5:22–23).</p>
+    <p><strong>7. Como tratar o Espírito?</strong> — Não entristeçam (Efésios 4:30).</p>
+    <div class="summary">
+      <strong>Resumo:</strong>
+      <ul>
+        <li>Jesus prometeu enviar o Espírito Santo.</li>
+        <li>Ele ensina, guia e fortalece.</li>
+        <li>Glorifica Jesus.</li>
+        <li>Produz um novo caráter.</li>
+        <li>Somos chamados a viver em obediência.</li>
+      </ul>
+    </div>
+    <div class="memorize"><strong>Versículo:</strong> “Mas o Consolador, o Espírito Santo... esse vos ensinará todas as coisas.” — João 14:26</div>
+  </div>
 
-// ===================== MÓDULO CLIENTE =====================
-let userProfile = null;
-let cart = [];
-let currentOrderId = null;
-let trackingInterval = null;
+  <!-- LIÇÃO 7 -->
+  <div class="lesson" id="l7">
+    <h2>LIÇÃO 7 – COMO FALAR COM DEUS?</h2>
+    <div class="key-verse"><span>Versículo-chave</span>“Clama a mim, e responder-te-ei.”<br>— Jeremias 33:3</div>
+    <p><strong>Tema:</strong> A oração é o meio que Deus nos concedeu para nos relacionarmos com Ele.</p>
+    <div class="prayer"><strong>Oração:</strong> “Pai Celestial, obrigado pelo privilégio de podermos falar Contigo. Ensina-nos a orar. Em nome de Jesus. Amém.”</div>
+    <p><strong>Leitura:</strong> Mateus 6:5–13; Jeremias 33:3; Filipenses 4:6–7; 1 João 5:14–15; Lucas 18:1.</p>
+    <h4>Estudo</h4>
+    <p><strong>1. Como Jesus ensinou?</strong> — Com sinceridade, não para ser visto. O Pai Nosso (Mateus 6).</p>
+    <p><strong>2. Deus convida?</strong> — “Clama a mim, e responder-te-ei.” (Jeremias 33:3)</p>
+    <p><strong>3. Quando ansiosos:</strong> Apresentar tudo a Deus em oração, e a paz de Deus guardará o coração (Filipenses 4:6–7).</p>
+    <p><strong>4. Deus ouve todas?</strong> — As que são pedidas segundo a Sua vontade (1 João 5:14–15).</p>
+    <p><strong>5. Desistir?</strong> — Orar sempre e não desanimar (Lucas 18:1).</p>
+    <p><strong>6. Em nome de quem?</strong> — Em nome de Jesus (João 14:13–14).</p>
+    <div class="summary">
+      <strong>Resumo:</strong>
+      <ul>
+        <li>A oração é um relacionamento com Deus.</li>
+        <li>Jesus nos ensinou a orar.</li>
+        <li>Deus convida Seu povo a buscá-Lo.</li>
+        <li>Devemos orar com perseverança e confiança.</li>
+        <li>Deus responde segundo Sua perfeita vontade.</li>
+      </ul>
+    </div>
+    <div class="memorize"><strong>Versículo:</strong> “Clama a mim, e responder-te-ei.” — Jeremias 33:3</div>
+  </div>
 
-function loginMock() {
-    userProfile = { name: 'Maria Silva', email: 'maria@email.com' };
-    document.getElementById('cliente-nome').textContent = userProfile.name;
-    document.getElementById('btn-login').style.display = 'none';
-    document.getElementById('btn-logout').style.display = 'inline-block';
-    carregarVitrine();
-}
-function logout() {
-    userProfile = null;
-    cart = [];
-    document.getElementById('cliente-nome').textContent = '';
-    document.getElementById('btn-login').style.display = 'inline-block';
-    document.getElementById('btn-logout').style.display = 'none';
-    document.getElementById('vitrine').innerHTML = '';
-    document.getElementById('produtos-section').style.display = 'none';
-    document.getElementById('tracking-section').style.display = 'none';
-    atualizarCarrinhoUI();
-}
-async function carregarVitrine() {
-    const partners = await apiClient.get('/partners');
-    document.getElementById('vitrine').innerHTML = '<h2>Lojas parceiras</h2><div class="grid-2">' +
-        partners.map(p => `<div class="card" style="text-align:center; cursor:pointer;" data-id="${p.id}">
-            <div class="partner-logo">${p.logo}</div><strong>${p.name}</strong></div>`).join('') + '</div>';
-    document.querySelectorAll('#vitrine .card').forEach(c => c.addEventListener('click', () => abrirProdutos(c.dataset.id)));
-}
-async function abrirProdutos(partnerId) {
-    const products = await apiClient.get(`/partners/${partnerId}/products`);
-    const partner = (await apiClient.get('/partners')).find(p => p.id == partnerId);
-    document.getElementById('partner-title').textContent = partner.name;
-    document.getElementById('product-list').innerHTML = products.map(p => `
-        <div class="card" style="display:flex; justify-content:space-between;">
-            <span>${p.name} - R$ ${p.price.toFixed(2)}</span>
-            <button data-id="${p.id}" data-name="${p.name}" data-price="${p.price}">+</button>
-        </div>`).join('');
-    document.querySelectorAll('#product-list button').forEach(b => b.addEventListener('click', () => {
-        const id = b.dataset.id, name = b.dataset.name, price = parseFloat(b.dataset.price);
-        const exist = cart.find(i => i.id === id);
-        if (exist) exist.qty++; else cart.push({ id, name, price, qty: 1 });
-        atualizarCarrinhoUI();
-        showToast(name + ' adicionado');
-    }));
-    document.getElementById('vitrine').style.display = 'none';
-    document.getElementById('produtos-section').style.display = 'block';
-    document.getElementById('tracking-section').style.display = 'none';
-}
-document.getElementById('btn-voltar').addEventListener('click', () => {
-    document.getElementById('produtos-section').style.display = 'none';
-    document.getElementById('vitrine').style.display = 'block';
-});
-function atualizarCarrinhoUI() {
-    const count = cart.reduce((s,i) => s + i.qty, 0);
-    document.getElementById('cart-count').textContent = count;
-    document.getElementById('cart-items').innerHTML = cart.map(i => 
-        `<div>${i.name} x${i.qty} - R$ ${(i.price*i.qty).toFixed(2)}</div>`).join('');
-    const total = cart.reduce((s,i) => s + i.price*i.qty, 0);
-    document.getElementById('cart-total').textContent = total.toFixed(2);
-}
-document.getElementById('cart-icon').addEventListener('click', () => {
-    document.getElementById('cart-panel').style.transform = 
-        document.getElementById('cart-panel').style.transform === 'translateY(0%)' ? 'translateY(100%)' : 'translateY(0%)';
-});
-document.getElementById('btn-checkout').addEventListener('click', async () => {
-    if (!userProfile) return showToast('Faça login');
-    if (cart.length === 0) return showToast('Carrinho vazio');
-    const total = cart.reduce((s,i) => s + i.price*i.qty, 0);
-    const order = await apiClient.post('/orders', {
-        items: cart, total, partnerId: 1, customerEmail: userProfile.email, taxa: 5.00
-    });
-    cart = [];
-    atualizarCarrinhoUI();
-    document.getElementById('cart-panel').style.transform = 'translateY(100%)';
-    rastrearPedido(order.id);
-    showToast('Pedido confirmado!');
-});
-function rastrearPedido(orderId) {
-    currentOrderId = orderId;
-    document.getElementById('produtos-section').style.display = 'none';
-    document.getElementById('vitrine').style.display = 'none';
-    document.getElementById('tracking-section').style.display = 'block';
-    document.getElementById('track-order-id').textContent = orderId;
-    if (trackingInterval) clearInterval(trackingInterval);
-    const update = async () => {
-        const order = await apiClient.get(`/orders/${orderId}`);
-        if (!order) return;
-        document.getElementById('track-status').textContent = order.status;
-        if (order.deliveryPersonId) {
-            document.getElementById('track-entregador').style.display = 'block';
-            document.getElementById('track-entregador-nome').textContent = 'ID ' + order.deliveryPersonId;
-        }
-        if (order.status === 'entregue') {
-            clearInterval(trackingInterval);
-            document.getElementById('rating-section').style.display = 'block';
-            // Som 8-bit opcional
-            // const ctx = new AudioContext(); const o = ctx.createOscillator(); o.type='square'; o.frequency.value=800; o.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+0.2);
-        }
-    };
-    update();
-    trackingInterval = setInterval(update, 3000);
-}
-// Avaliação
-document.getElementById('stars').addEventListener('click', e => {
-    if (e.target.classList.contains('star')) {
-        const val = e.target.dataset.value;
-        document.querySelectorAll('#stars .star').forEach(s => s.classList.remove('active'));
-        for (let i=1; i<=val; i++) document.querySelector(`#stars .star[data-value="${i}"]`).classList.add('active');
-        window.selectedRating = val;
-    }
-});
-document.getElementById('submit-rating').addEventListener('click', async () => {
-    await apiClient.post('/ratings', { orderId: currentOrderId, rating: window.selectedRating || 5, comment: document.getElementById('rating-comment').value });
-    document.getElementById('rating-section').style.display = 'none';
-    showToast('Avaliação enviada!');
-});
-// WhatsApp suporte
-document.getElementById('whatsapp-support').addEventListener('click', () => window.open('https://wa.me/5596991677854'));
-// Histórico
-document.getElementById('btn-historico').addEventListener('click', async () => {
-    if (!userProfile) return;
-    const orders = await apiClient.get(`/orders?customer=${userProfile.email}`);
-    document.getElementById('historico-panel').innerHTML = orders.map(o => `
-        <div class="card"><strong>#${o.id}</strong> - ${o.items.map(i=>i.name).join(', ')} | Total: R$ ${o.total.toFixed(2)} | Status: ${o.status}</div>
-    `).join('');
-});
-// Login/Logout
-document.getElementById('btn-login').addEventListener('click', loginMock);
-document.getElementById('btn-logout').addEventListener('click', logout);
-// Iniciar com usuário logado para demonstração
-loginMock();
+  <!-- LIÇÃO 8 -->
+  <div class="lesson" id="l8">
+    <h2>LIÇÃO 8 – O QUE ACONTECE QUANDO MORREMOS?</h2>
+    <div class="key-verse"><span>Versículo-chave</span>“E, assim como aos homens está ordenado morrerem uma só vez, vindo depois disso o juízo.”<br>— Hebreus 9:27</div>
+    <p><strong>Tema:</strong> O que a Bíblia ensina sobre a morte, a alma, a ressurreição e a vida eterna?</p>
+    <div class="prayer"><strong>Oração:</strong> “Pai Celestial, a morte é uma das maiores dúvidas. Ensina-nos a verdade e enche nosso coração de esperança. Em nome de Jesus. Amém.”</div>
+    <p><strong>Leitura:</strong> Eclesiastes 12:7; João 11:11–14,25–26; 1 Tessalonicenses 4:13–18; Hebreus 9:27; Apocalipse 21:1–4.</p>
+    <h4>Estudo</h4>
+    <p><strong>1. Corpo:</strong> “O pó volte à terra... e o espírito volte a Deus.” (Eclesiastes 12:7)</p>
+    <p><strong>2. Jesus comparou a morte ao sono</strong> — João 11:11–14.</p>
+    <p><strong>3. Esperança:</strong> “Eu sou a ressurreição e a vida. Quem crê em mim, ainda que morra, viverá.” (João 11:25)</p>
+    <p><strong>4. Quando Jesus voltar:</strong> Os mortos em Cristo ressuscitarão (1 Tessalonicenses 4:13–18).</p>
+    <p><strong>5. Quantas vezes?</strong> — Uma só vez, depois o juízo (Hebreus 9:27).</p>
+    <p><strong>6. Tempo sem morte?</strong> — Sim, na nova criação (Apocalipse 21:1–4).</p>
+    <div class="summary">
+      <strong>Resumo:</strong>
+      <ul>
+        <li>A morte faz parte da condição humana.</li>
+        <li>Jesus venceu a morte.</li>
+        <li>A esperança do cristão está na ressurreição.</li>
+        <li>Uma única vida seguida do juízo.</li>
+        <li>Deus promete um futuro sem morte.</li>
+      </ul>
+    </div>
+    <div class="memorize"><strong>Versículo:</strong> “Eu sou a ressurreição e a vida. Quem crê em mim, ainda que morra, viverá.” — João 11:25</div>
+  </div>
 
-// ===================== MÓDULO ENTREGADOR =====================
-let map;
-function initMap() {
-    if (map) return;
-    map = L.map('map').setView([-0.8455, -52.5155], 15);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
-}
-initMap();
-async function carregarEntregasEntregador() {
-    const entregas = await apiClient.get('/entregador/101/entregas');
-    const concluidas = entregas.filter(e => e.status === 'concluida');
-    const totalTaxas = concluidas.reduce((s,e) => s + e.taxa, 0);
-    document.getElementById('total-taxas').textContent = `R$ ${totalTaxas.toFixed(2)}`;
-    document.getElementById('comissao-valor').textContent = `R$ ${(totalTaxas*0.8).toFixed(2)}`;
-    document.getElementById('saldo-dia').textContent = `R$ ${(totalTaxas*0.8).toFixed(2)}`;
-}
-async function listarDisponiveis() {
-    const orders = await apiClient.get('/deliveries/available');
-    const div = document.getElementById('entregador-content');
-    if (orders.length === 0) { div.innerHTML = '<p>Nenhum pedido disponível.</p>'; return; }
-    div.innerHTML = orders.map(o => `
-        <div class="card"><strong>Pedido #${o.id}</strong> - ${o.items.map(i=>i.name).join(', ')} | Taxa: R$ ${o.taxa.toFixed(2)}
-        <button class="accept-btn" data-id="${o.id}">Aceitar</button></div>`).join('');
-    document.querySelectorAll('.accept-btn').forEach(b => b.addEventListener('click', async () => {
-        await apiClient.post('/deliveries/accept', { orderId: parseInt(b.dataset.id), deliveryPersonId: 101 });
-        showToast('Corrida aceita!');
-        listarDisponiveis();
-        carregarEntregasEntregador();
-    }));
-}
-async function listarEmAndamento() {
-    const entregas = await apiClient.get('/entregador/101/entregas');
-    const ativas = entregas.filter(e => e.status === 'em_andamento');
-    const div = document.getElementById('entregador-content');
-    if (ativas.length === 0) { div.innerHTML = '<p>Nenhuma entrega em andamento.</p>'; return; }
-    div.innerHTML = ativas.map(d => `
-        <div class="card"><strong>Entrega #${d.id}</strong> (Pedido #${d.orderId}) | Taxa: R$ ${d.taxa.toFixed(2)}
-        <button class="complete-btn" data-id="${d.id}">Finalizar</button></div>`).join('');
-    document.querySelectorAll('.complete-btn').forEach(b => b.addEventListener('click', async () => {
-        await apiClient.post('/deliveries/complete', { deliveryId: parseInt(b.dataset.id) });
-        showToast('Entrega finalizada!');
-        listarEmAndamento();
-        carregarEntregasEntregador();
-    }));
-}
-document.getElementById('btn-disponiveis').addEventListener('click', listarDisponiveis);
-document.getElementById('btn-em-andamento').addEventListener('click', listarEmAndamento);
-document.getElementById('btn-carteira-entregador').addEventListener('click', () => {
-    document.getElementById('entregador-content').innerHTML = '';
-    document.getElementById('carteira-entregador').style.display = 'block';
-});
-document.getElementById('btn-suporte-entregador').addEventListener('click', () => window.open('https://wa.me/5596991677854'));
-carregarEntregasEntregador();
+  <!-- LIÇÃO 9 -->
+  <div class="lesson" id="l9">
+    <h2>LIÇÃO 9 – O CÉU E O INFERNO REALMENTE EXISTEM?</h2>
+    <div class="key-verse"><span>Versículo-chave</span>“Na casa de meu Pai há muitas moradas... vou preparar-vos lugar.”<br>— João 14:2</div>
+    <p><strong>Tema:</strong> O que a Bíblia ensina sobre o destino eterno?</p>
+    <div class="prayer"><strong>Oração:</strong> “Pai Celestial, ajuda-nos a compreender o que a Tua Palavra ensina sobre a eternidade. Em nome de Jesus. Amém.”</div>
+    <p><strong>Leitura:</strong> João 14:1–6; Mateus 25:31–46; Apocalipse 20:11–15; 21:1–7; 22:1–5.</p>
+    <h4>Estudo</h4>
+    <p><strong>1. Jesus prometeu um lugar</strong> — João 14:1–3.</p>
+    <p><strong>2. O caminho para o Pai</strong> — Jesus é o único caminho (João 14:6).</p>
+    <p><strong>3. Julgamento final</strong> — Haverá separação (Mateus 25:31–46).</p>
+    <p><strong>4. João viu o trono branco</strong> — e o Livro da Vida (Apocalipse 20:11–15).</p>
+    <p><strong>5. Novo céu e nova terra</strong> — sem morte, dor ou lágrimas (Apocalipse 21:1–7).</p>
+    <p><strong>6. Vida eterna</strong> — ver a face de Deus e reinar com Ele (Apocalipse 22:1–5).</p>
+    <div class="summary">
+      <strong>Resumo:</strong>
+      <ul>
+        <li>Jesus prometeu preparar um lugar.</li>
+        <li>Haverá um julgamento final.</li>
+        <li>Deus fará novos céus e nova terra.</li>
+        <li>A vida eterna é estar para sempre com Deus.</li>
+        <li>Hoje é o tempo de responder ao convite de Cristo.</li>
+      </ul>
+    </div>
+    <div class="memorize"><strong>Versículo:</strong> “Na casa de meu Pai há muitas moradas... vou preparar-vos lugar.” — João 14:2</div>
+  </div>
 
-// ===================== MÓDULO ADMIN =====================
-function atualizarAdmin() {
-    carregarCaixa();
-    carregarDespesas();
-    carregarPedidosAdmin();
-}
-async function carregarCaixa() {
-    const entries = await apiClient.get('/admin/caixa');
-    const total = entries.reduce((s,e) => s + e.valor, 0);
-    document.getElementById('total-bruto').textContent = `R$ ${total.toFixed(2)}`;
-    document.getElementById('retencao').textContent = `R$ ${(total*0.2).toFixed(2)}`;
-    document.getElementById('lista-caixa').innerHTML = entries.map(e => `<div>${new Date(e.data).toLocaleString()} - R$ ${e.valor.toFixed(2)}</div>`).join('');
-}
-async function carregarDespesas() {
-    const expenses = await apiClient.get('/admin/despesas');
-    const total = expenses.reduce((s,e) => s + e.valor, 0);
-    document.getElementById('total-despesas').textContent = `R$ ${total.toFixed(2)}`;
-    document.getElementById('lista-despesas').innerHTML = expenses.map(e => `<div>${e.tipo}: R$ ${e.valor.toFixed(2)} (${e.descricao||''})</div>`).join('');
-}
-async function carregarPedidosAdmin() {
-    const orders = await apiClient.get('/admin/orders');
-    document.getElementById('lista-pedidos-admin').innerHTML = orders.map(o => `
-        <div class="card"><strong>#${o.id}</strong> (${o.customerEmail}) - ${o.status} | Total: R$ ${o.total.toFixed(2)}</div>
-    `).join('');
-}
-document.getElementById('add-caixa').addEventListener('click', async () => {
-    const val = parseFloat(document.getElementById('valor-taxa').value);
-    if (!val) return;
-    await apiClient.post('/admin/caixa', { valor: val, data: new Date().toISOString() });
-    document.getElementById('valor-taxa').value = '';
-    carregarCaixa();
-});
-document.getElementById('add-despesa').addEventListener('click', async () => {
-    const tipo = document.getElementById('tipo-despesa').value;
-    const valor = parseFloat(document.getElementById('valor-despesa').value);
-    const desc = document.getElementById('descricao-despesa').value;
-    if (!valor) return;
-    await apiClient.post('/admin/despesas', { tipo, valor, descricao: desc, data: new Date().toISOString() });
-    document.getElementById('valor-despesa').value = '';
-    carregarDespesas();
-});
-// Navegação interna admin
-document.querySelectorAll('.tab-btn-interno').forEach(btn => {
-    btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn-interno').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        document.querySelectorAll('.admin-panel').forEach(p => p.style.display = 'none');
-        document.querySelector(`.admin-panel[data-panel="${btn.dataset.panel}"]`).style.display = 'block';
-        if (btn.dataset.panel === 'visao') renderGraficos();
-    });
-});
-// Gráficos
-function renderGraficos() {
-    const ctx1 = document.getElementById('grafico-financeiro').getContext('2d');
-    new Chart(ctx1, { type: 'line', data: { labels: ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'], datasets: [
-        { label:'Entradas', data:[150,200,180,220,170,190,210], borderColor:'#4caf50' },
-        { label:'Despesas', data:[30,25,40,35,28,32,38], borderColor:'#f85149' }
-    ]}});
-    const ctx2 = document.getElementById('grafico-despesas').getContext('2d');
-    new Chart(ctx2, { type: 'pie', data: { labels:['Combustível','Alimentação','Manutenção'], datasets:[{data:[120,80,50], backgroundColor:['#f39c12','#e74c3c','#3498db']}] }});
-}
-// Inicial admin
-atualizarAdmin();
-</script>
+  <!-- LIÇÃO 10 -->
+  <div class="lesson" id="l10">
+    <h2>LIÇÃO 10 – JESUS VAI VOLTAR?</h2>
+    <div class="key-verse"><span>Versículo-chave</span>“E, quando eu for e vos preparar lugar, voltarei e vos receberei para mim mesmo.”<br>— João 14:3</div>
+    <p><strong>Tema:</strong> A promessa da segunda vinda de Jesus.</p>
+    <div class="prayer"><strong>Oração:</strong> “Pai Celestial, obrigado pela promessa da volta de Jesus. Ajuda-nos a viver preparados. Em nome de Jesus. Amém.”</div>
+    <p><strong>Leitura:</strong> João 14:1–3; Atos 1:9–11; Mateus 24:36–44; 1 Tessalonicenses 4:16–18; Apocalipse 22:12–13,20.</p>
+    <h4>Estudo</h4>
+    <p><strong>1. Jesus prometeu voltar?</strong> — Sim (João 14:1–3).</p>
+    <p><strong>2. Anjos anunciaram</strong> — “Esse Jesus... virá do modo como o vistes subir.” (Atos 1:11)</p>
+    <p><strong>3. Alguém sabe o dia?</strong> — Ninguém (Mateus 24:36).</p>
+    <p><strong>4. Como viver?</strong> — Vigiar e estar preparado (Mateus 24:42–44).</p>
+    <p><strong>5. O que acontecerá?</strong> — Cristo descerá, os mortos ressuscitarão e estaremos com Ele (1 Tessalonicenses 4:16–18).</p>
+    <p><strong>6. Como termina a Bíblia?</strong> — “Certamente venho sem demora.” “Amém! Vem, Senhor Jesus!” (Apocalipse 22:20)</p>
+    <div class="summary">
+      <strong>Resumo:</strong>
+      <ul>
+        <li>Jesus prometeu voltar.</li>
+        <li>Ninguém sabe o dia nem a hora.</li>
+        <li>Devemos viver preparados.</li>
+        <li>A volta de Cristo é motivo de esperança.</li>
+        <li>Deus cumprirá todas as Suas promessas.</li>
+      </ul>
+    </div>
+    <div class="memorize"><strong>Versículo:</strong> “E, quando eu for e vos preparar lugar, voltarei e vos receberei para mim mesmo.” — João 14:3</div>
+  </div>
+
+  <!-- LIÇÃO 11 -->
+  <div class="lesson" id="l11">
+    <h2>LIÇÃO 11 – O QUE É O BATISMO?</h2>
+    <div class="key-verse"><span>Versículo-chave</span>“Quem crer e for batizado será salvo.”<br>— Marcos 16:16</div>
+    <p><strong>Tema:</strong> O batismo é uma demonstração pública de fé e obediência a Jesus.</p>
+    <div class="prayer"><strong>Oração:</strong> “Pai Celestial, obrigado por nos deixares o exemplo de Jesus. Ajuda-nos a compreender o batismo. Em nome de Jesus. Amém.”</div>
+    <p><strong>Leitura:</strong> Mateus 3:13–17; 28:18–20; Marcos 16:15–16; Atos 2:37–41; Romanos 6:3–4.</p>
+    <h4>Estudo</h4>
+    <p><strong>1. Por que Jesus foi batizado?</strong> — Para cumprir toda a justiça e deixar exemplo (Mateus 3).</p>
+    <p><strong>2. Ordem de Jesus:</strong> — Fazei discípulos, batizai, ensinai (Mateus 28:18–20).</p>
+    <p><strong>3. Quem deve ser batizado?</strong> — Quem crê (Marcos 16:16).</p>
+    <p><strong>4. Pentecostes:</strong> — Creram, arrependeram-se, foram batizados (Atos 2:37–41).</p>
+    <p><strong>5. Simbolismo:</strong> — Morte para a velha vida, sepultamento, nova vida (Romanos 6:3–4).</p>
+    <p><strong>6. O batismo salva?</strong> — Não. A salvação é pela graça, mediante a fé. O batismo é obediência (Efésios 2:8–9; Atos 10:44–48).</p>
+    <div class="summary">
+      <strong>Resumo:</strong>
+      <ul>
+        <li>Jesus foi batizado e deixou exemplo.</li>
+        <li>O batismo foi ordenado por Cristo.</li>
+        <li>Simboliza a nova vida em Jesus.</li>
+        <li>A salvação é pela graça, mediante a fé.</li>
+        <li>O batismo é demonstração pública de obediência.</li>
+      </ul>
+    </div>
+    <div class="memorize"><strong>Versículo:</strong> “Ide, portanto, fazei discípulos de todas as nações, batizando-os em nome do Pai, e do Filho, e do Espírito Santo.” — Mateus 28:19</div>
+  </div>
+
+  <!-- LIÇÃO 12 -->
+  <div class="lesson" id="l12">
+    <h2>LIÇÃO 12 – POR QUE DEVO CONGREGAR?</h2>
+    <div class="key-verse"><span>Versículo-chave</span>“Não deixemos de congregar-nos... antes, façamos admoestações.”<br>— Hebreus 10:24–25</div>
+    <p><strong>Tema:</strong> A importância da igreja na vida do cristão.</p>
+    <div class="prayer"><strong>Oração:</strong> “Pai Celestial, obrigado porque não nos chamaste para caminhar sozinhos. Ensina-nos a importância da comunhão. Em nome de Jesus. Amém.”</div>
+    <p><strong>Leitura:</strong> Mateus 16:18; Atos 2:42–47; Hebreus 10:24–25; Efésios 4:11–16; 1 Coríntios 12:12–27.</p>
+    <h4>Estudo</h4>
+    <p><strong>1. Quem edifica a Igreja?</strong> — Jesus (Mateus 16:18).</p>
+    <p><strong>2. Primeiros cristãos:</strong> — Perseveravam no ensino, comunhão, oração, partiam o pão (Atos 2:42–47).</p>
+    <p><strong>3. Incentivo à congregação:</strong> — Hebreus 10:24–25.</p>
+    <p><strong>4. Função da Igreja:</strong> — Ensinar, fortalecer, promover crescimento (Efésios 4:11–16).</p>
+    <p><strong>5. Corpo de Cristo:</strong> — Cada membro tem uma função (1 Coríntios 12).</p>
+    <p><strong>6. Como reconhecer uma igreja fiel?</strong> — Examinando as Escrituras (Atos 17:11).</p>
+    <div class="summary">
+      <strong>Resumo:</strong>
+      <ul>
+        <li>A Igreja pertence a Jesus.</li>
+        <li>Os primeiros cristãos viviam em comunhão.</li>
+        <li>A Bíblia incentiva a congregar.</li>
+        <li>Cada discípulo tem um papel importante.</li>
+        <li>Toda igreja deve ser avaliada pela Palavra.</li>
+      </ul>
+    </div>
+    <div class="memorize"><strong>Versículo:</strong> “Não deixemos de congregar-nos... antes, façamos admoestações.” — Hebreus 10:24–25</div>
+  </div>
+
+  <!-- LIÇÃO 13 -->
+  <div class="lesson" id="l13">
+    <h2>LIÇÃO 13 – COMO CRESCER NA VIDA CRISTÃ?</h2>
+    <div class="key-verse"><span>Versículo-chave</span>“Crescei na graça e no conhecimento de nosso Senhor e Salvador Jesus Cristo.”<br>— 2 Pedro 3:18</div>
+    <p><strong>Tema:</strong> A vida cristã é uma caminhada diária de crescimento.</p>
+    <div class="prayer"><strong>Oração:</strong> “Pai Celestial, obrigado por nos chamares para uma nova vida. Ajuda-nos a crescer diariamente. Em nome de Jesus. Amém.”</div>
+    <p><strong>Leitura:</strong> João 15:1–8; Salmo 119:105; 2 Timóteo 3:16–17; Tiago 1:12; 2 Pedro 3:18.</p>
+    <h4>Estudo</h4>
+    <p><strong>1. Permanecer em Cristo:</strong> — “Permanecei em mim.” (João 15:4)</p>
+    <p><strong>2. Importância da Palavra:</strong> — “Lâmpada para os meus pés é a tua palavra.” (Salmo 119:105)</p>
+    <p><strong>3. Para que servem as Escrituras?</strong> — Ensinar, corrigir, repreender, instruir (2 Timóteo 3:16–17).</p>
+    <p><strong>4. Tentações:</strong> — Deus promete recompensar os que permanecem fiéis (Tiago 1:12).</p>
+    <p><strong>5. Crescimento contínuo:</strong> — 2 Pedro 3:18.</p>
+    <p><strong>6. Vencer tentações:</strong> — Deus é fiel e dará escape (1 Coríntios 10:13).</p>
+    <div class="summary">
+      <strong>Resumo:</strong>
+      <ul>
+        <li>A vida cristã é uma caminhada diária.</li>
+        <li>Devemos permanecer em Cristo.</li>
+        <li>A Bíblia fortalece nossa fé.</li>
+        <li>Deus nos ajuda a vencer as tentações.</li>
+        <li>O cristão deve crescer continuamente.</li>
+      </ul>
+    </div>
+    <div class="memorize"><strong>Versículo:</strong> “Crescei na graça e no conhecimento de nosso Senhor e Salvador Jesus Cristo.” — 2 Pedro 3:18</div>
+  </div>
+
+  <!-- LIÇÃO 14 -->
+  <div class="lesson" id="l14">
+    <h2>LIÇÃO 14 – COMO IDENTIFICAR FALSOS ENSINOS?</h2>
+    <div class="key-verse"><span>Versículo-chave</span>“Amados, não creiais em todo espírito; antes, provai os espíritos para ver se procedem de Deus.”<br>— 1 João 4:1</div>
+    <p><strong>Tema:</strong> Como reconhecer a verdade e evitar enganos à luz da Bíblia.</p>
+    <div class="prayer"><strong>Oração:</strong> “Pai Celestial, vivemos em um mundo com muitas opiniões. Dá-nos discernimento. Em nome de Jesus. Amém.”</div>
+    <p><strong>Leitura:</strong> Mateus 7:15–20; Atos 17:10–12; Gálatas 1:6–9; 1 João 4:1; 2 Timóteo 3:16–17.</p>
+    <h4>Estudo</h4>
+    <p><strong>1. Jesus alertou?</strong> — Sim, falsos profetas seriam conhecidos por seus frutos (Mateus 7:15–20).</p>
+    <p><strong>2. Bereanos examinavam</strong> — Diariamente as Escrituras (Atos 17:10–12).</p>
+    <p><strong>3. Evangelho imutável</strong> — Não se pode anunciar outro evangelho (Gálatas 1:6–9).</p>
+    <p><strong>4. Provar os espíritos</strong> — 1 João 4:1.</p>
+    <p><strong>5. Ferramenta principal</strong> — As Escrituras (2 Timóteo 3:16–17).</p>
+    <div class="summary">
+      <strong>Resumo:</strong>
+      <ul>
+        <li>Jesus alertou sobre falsos profetas.</li>
+        <li>Todo ensino deve ser examinado pelas Escrituras.</li>
+        <li>O Evangelho não pode ser alterado.</li>
+        <li>A Bíblia é a autoridade para a fé cristã.</li>
+        <li>O cristão deve buscar discernimento.</li>
+      </ul>
+    </div>
+    <div class="memorize"><strong>Versículo:</strong> “Amados, não creiais em todo espírito; antes, provai os espíritos para ver se procedem de Deus.” — 1 João 4:1</div>
+  </div>
+
+  <!-- LIÇÃO 15 -->
+  <div class="lesson" id="l15">
+    <h2>LIÇÃO 15 – O MAIOR CONVITE DA BÍBLIA</h2>
+    <div class="key-verse"><span>Versículo-chave</span>“Eis que estou à porta e bato; se alguém ouvir a minha voz e abrir a porta, entrarei.”<br>— Apocalipse 3:20</div>
+    <p><strong>Tema:</strong> Deus convida cada pessoa a responder ao Seu amor.</p>
+    <div class="prayer"><strong>Oração:</strong> “Pai Celestial, obrigado por tudo o que aprendemos. Ajuda-nos a responder ao Teu chamado. Em nome de Jesus. Amém.”</div>
+    <p><strong>Leitura:</strong> João 1:12; Romanos 10:9–10; 2 Coríntios 5:17; Apocalipse 3:20; Josué 24:15.</p>
+    <h4>Estudo</h4>
+    <p><strong>1. O que Deus oferece?</strong> — Poder de serem feitos filhos de Deus (João 1:12).</p>
+    <p><strong>2. O que é necessário?</strong> — Crer e confessar (Romanos 10:9–10).</p>
+    <p><strong>3. Nova criatura</strong> — 2 Coríntios 5:17.</p>
+    <p><strong>4. Convite de Jesus</strong> — “Eis que estou à porta e bato.” (Apocalipse 3:20)</p>
+    <p><strong>5. Deus não obriga</strong> — “Escolhei hoje a quem sirvais.” (Josué 24:15)</p>
+    <p><strong>6. Primeiros passos:</strong> Ler a Bíblia, orar, congregar, batizar-se, compartilhar a fé, permanecer fiel.</p>
+    <div style="background:#e2efe2; padding:1.2rem; border-radius:6px; margin:1rem 0;">
+      <h4 style="margin-top:0;">Sua Decisão</h4>
+      <p>Depois de estudar estas quinze lições, responda com sinceridade:</p>
+      <p><strong>Você deseja entregar sua vida a Jesus Cristo e segui-Lo como Senhor e Salvador?</strong></p>
+      <p>Se sim, procure uma igreja fiel às Escrituras, converse com um líder cristão, prepare-se para o batismo e continue crescendo no conhecimento da Palavra de Deus.</p>
+      <p><em>A decisão é sua. Mas o convite é de Deus.</em></p>
+    </div>
+    <div class="summary">
+      <strong>Resumo:</strong>
+      <ul>
+        <li>Deus ama você e deseja salvá-lo.</li>
+        <li>Jesus morreu e ressuscitou para oferecer vida eterna.</li>
+        <li>A salvação é recebida pela fé.</li>
+        <li>Deus convida cada pessoa a responder.</li>
+        <li>A vida cristã começa com uma decisão e continua em caminhada diária.</li>
+      </ul>
+    </div>
+    <div class="memorize"><strong>Versículo:</strong> “Mas, a todos quantos o receberam, deu-lhes o poder de serem feitos filhos de Deus.” — João 1:12</div>
+  </div>
+
+  <!-- CONCLUSÃO -->
+  <div id="conclusao" style="margin-top:3rem;">
+    <h2>CONCLUSÃO DO CURSO</h2>
+    <p>Parabéns por concluir este estudo bíblico!</p>
+    <p>Que este seja apenas o começo da sua caminhada com Deus.</p>
+    <p>Continue:</p>
+    <ul>
+      <li>✔ Lendo a Bíblia diariamente</li>
+      <li>✔ Orando com sinceridade</li>
+      <li>✔ Congregando em uma igreja fiel às Escrituras</li>
+      <li>✔ Colocando em prática os ensinamentos de Jesus</li>
+      <li>✔ Compartilhando o Evangelho com outras pessoas</li>
+    </ul>
+    <div class="verse">“Aquele que começou boa obra em vós há de completá-la até ao Dia de Cristo Jesus.”<br>— Filipenses 1:6</div>
+    <p style="text-align:center; margin-top:1.5rem;">Que Deus abençoe sua jornada de fé!</p>
+  </div>
+
+  <!-- ANOTAÇÕES -->
+  <div id="anotacoes" style="margin-top:3rem;">
+    <h2>ESPAÇO PARA ANOTAÇÕES</h2>
+    <p style="color:#555;">Use estas páginas para registrar suas reflexões, perguntas e verdades que Deus tem lhe ensinado.</p>
+    <div style="margin:1.5rem 0;">
+      <p><strong>Anotações da Lição 1:</strong></p>
+      <div style="border-bottom:1px dashed #ccc; height:6rem;"></div>
+      <p><strong>Anotações da Lição 2:</strong></p>
+      <div style="border-bottom:1px dashed #ccc; height:6rem;"></div>
+      <p><strong>Anotações da Lição 3:</strong></p>
+      <div style="border-bottom:1px dashed #ccc; height:6rem;"></div>
+      <p><strong>Anotações da Lição 4:</strong></p>
+      <div style="border-bottom:1px dashed #ccc; height:6rem;"></div>
+      <p><strong>Anotações da Lição 5:</strong></p>
+      <div style="border-bottom:1px dashed #ccc; height:6rem;"></div>
+      <p><strong>Anotações da Lição 6:</strong></p>
+      <div style="border-bottom:1px dashed #ccc; height:6rem;"></div>
+      <p><strong>Anotações da Lição 7:</strong></p>
+      <div style="border-bottom:1px dashed #ccc; height:6rem;"></div>
+      <p><strong>Anotações da Lição 8:</strong></p>
+      <div style="border-bottom:1px dashed #ccc; height:6rem;"></div>
+      <p><strong>Anotações da Lição 9:</strong></p>
+      <div style="border-bottom:1px dashed #ccc; height:6rem;"></div>
+      <p><strong>Anotações da Lição 10:</strong></p>
+      <div style="border-bottom:1px dashed #ccc; height:6rem;"></div>
+      <p><strong>Anotações da Lição 11:</strong></p>
+      <div style="border-bottom:1px dashed #ccc; height:6rem;"></div>
+      <p><strong>Anotações da Lição 12:</strong></p>
+      <div style="border-bottom:1px dashed #ccc; height:6rem;"></div>
+      <p><strong>Anotações da Lição 13:</strong></p>
+      <div style="border-bottom:1px dashed #ccc; height:6rem;"></div>
+      <p><strong>Anotações da Lição 14:</strong></p>
+      <div style="border-bottom:1px dashed #ccc; height:6rem;"></div>
+      <p><strong>Anotações da Lição 15:</strong></p>
+      <div style="border-bottom:1px dashed #ccc; height:6rem;"></div>
+    </div>
+  </div>
+
+  <!-- NOTA FINAL -->
+  <div class="footer-note">
+    “E conhecereis a verdade, e a verdade vos libertará.”<br>— João 8:32
+    <hr>
+    <p style="font-size:0.85rem;">Conhecendo a Verdade — Um Curso Bíblico em 15 Lições</p>
+    <p style="font-size:0.8rem; color:#777;">Versão digital gerada para leitura, impressão e conversão para e-book.</p>
+  </div>
+
+</div>
 </body>
-  </html>
+    </html>
